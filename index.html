@@ -506,7 +506,8 @@ html.signer-mode main{padding-bottom:120px}
 .tb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .tb-bar input{flex:1 1 220px;max-width:340px}
 .tb-wrap{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-.tb{border-collapse:separate;border-spacing:0;width:100%;min-width:2300px;font-size:13px}
+.tb{border-collapse:separate;border-spacing:0;width:100%;min-width:2900px;font-size:13px}
+.tb td.num,.tb td.r{white-space:nowrap}.tb td:nth-child(11){white-space:nowrap}
 .tb th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:8px 10px;white-space:nowrap;font-size:12px;letter-spacing:.03em}
 .tb td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
 .tb td:last-child{border-right:0}
@@ -517,7 +518,11 @@ html.signer-mode main{padding-bottom:120px}
 .tb tfoot td:first-child{max-width:none;width:auto}
 @media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb th:nth-child(2){position:static;box-shadow:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
 .tb th.art{text-align:center;font-size:11px}.tb th.g-tech{background:#24406E}.tb th.g-chant{background:#5A1828}.tb th.g-music{background:#2C5545}
-.tb td.art{text-align:center;white-space:nowrap;min-width:92px}.tb .apourvoir{color:var(--bordeaux);font-weight:700;font-size:12px}
+.tb td.art{text-align:center;white-space:nowrap;min-width:112px;padding:3px 4px}
+.tbsel{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:4px 2px;font:inherit;font-size:13px;color:var(--ink);text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+.tbsel:hover,.tbsel:focus{border-color:var(--line);background:#fff}
+.tb td.art.is-free .tbsel{color:var(--bordeaux);font-weight:700}
+.tb td.art.conflit{background:#FBE3E3!important}.tb td.art.conflit .tbsel{color:#B3261E;font-weight:700}.tb .apourvoir{color:var(--bordeaux);font-weight:700;font-size:12px}
 .tb tbody tr[data-tbr]:nth-child(even) td:first-child{background:var(--surface-2)}.tb tfoot td:first-child{z-index:3}.tb .r{text-align:right}.tb .nowrap{white-space:nowrap}.tb td b{font-weight:700}
 .tb tbody tr[data-tbr]{cursor:pointer}.tb tbody tr[data-tbr]:nth-child(even) td{background:var(--surface-2)}.tb tbody tr[data-tbr]:hover td{background:#FFF7DA}
 .tb tr.passe td{color:var(--muted)}.tb td.due{color:var(--bordeaux);font-weight:700}
@@ -2419,13 +2424,30 @@ const TB_ST={confirme:"Confirmé",option:"Option",en_cours:"En cours",perdu:"Per
 /* Booking : Technicien 1-5, Chant 1-3, puis les instruments retrouvés par rôle (ou par la liste des artistes) */
 const TB_ART=[...[1,2,3,4,5].map(i=>"Technicien "+i),...[1,2,3].map(i=>"Chant "+i),"Saxophone","Trompette","Pianiste","Guitariste"];
 const TB_INSTR=[[/sax/i,"sax"],[/tromp/i,null],[/pian|clavier/i,null],[/guitar/i,null]];
-function artistesTableau(e){if(!e)return TB_ART.map(()=>null);const cell=v=>{v=String(v||"").trim();return v?{v,free:isFree(v)}:{v:"",free:false}};
-  const out=[...[0,1,2,3,4].map(i=>cell(e.tech[i])),...[0,1,2].map(i=>cell(e.chant[i]))];
+const TB_ROLE=["Saxophoniste","Trompettiste","Pianiste","Guitariste"];
+function artistesTableau(e){if(!e)return TB_ART.map(()=>({v:"",free:false,path:null}));const cell=(v,path)=>{v=String(v||"").trim();return {v,free:!!v&&isFree(v),path}};
+  const out=[...[0,1,2,3,4].map(i=>cell(e.tech[i],"tech."+i)),...[0,1,2].map(i=>cell(e.chant[i],"chant."+i))];
   const music=e.music.map((v,i)=>({v,role:slotRole(e,"music."+i,v)}));const pris=new Set();
   TB_INSTR.forEach(([re,cat])=>{let i=music.findIndex((m,j)=>!pris.has(j)&&re.test(m.role||""));
     if(i<0&&cat)i=music.findIndex((m,j)=>!pris.has(j)&&m.v&&!isFree(m.v)&&ROSTER[cat].some(n=>nk(n)===nk(m.v)));
-    if(i>=0){pris.add(i);out.push(cell(music[i].v))}else out.push({v:"",free:false})});
+    if(i>=0){pris.add(i);out.push(cell(music[i].v,"music."+i))}else out.push(cell("",null))});
   return out}
+/* Listes déroulantes : vos employés par poste, enrichies des noms déjà utilisés dans le planning */
+const TB_GRP=i=>i<5?"tech":i<8?"chant":["sax","trompette","piano","guitare"][i-8];
+function listesBooking(){const L={tech:[...ROSTER.tech,...ROSTER.inge],chant:[...ROSTER.chant],sax:[...ROSTER.sax],trompette:[],piano:[],guitare:[]};
+  EVS.forEach(e=>artistesTableau(e).forEach((a,i)=>{if(a.v&&!a.free)L[TB_GRP(i)].push(a.v)}));
+  Object.keys(L).forEach(k=>{const m=new Map();L[k].forEach(n=>{if(!m.has(nk(n)))m.set(nk(n),n)});L[k]=[...m.values()].sort((a,b)=>a.localeCompare(b,"fr"))});return L}
+function selectBooking(a,i,ri,L,conf){const list=L[TB_GRP(i)];const cur=a.free?"À pourvoir":a.v;
+  const opts=[["","—"],["À pourvoir","À pourvoir"],...list.map(n=>[n,n])];if(cur&&!opts.some(o=>nk(o[0])===nk(cur)))opts.push([cur,cur]);opts.push(["__autre","+ Autre nom…"]);
+  const dbl=a.v&&!a.free&&conf&&conf.some(n=>nk(n)===nk(a.v));
+  return `<td class="art ${a.free?"is-free":""} ${dbl?"conflit":""}" ${dbl?'title="Déjà booké(e) sur une autre date le même jour"':""}><select class="tbsel" data-tbi="${ri}" data-col="${i}" aria-label="${TB_ART[i]}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${nk(v)===nk(cur)?"selected":""}>${esc(l)}</option>`).join("")}</select></td>`}
+function ecrireBooking(r,col,v){let e=r.ev;
+  if(!e){if(!r.devis)return;e=evMigrate(newEvent());evFromDevis(r.devis,e);EVS.push(e);r.devis.eventId=e.id}
+  let path=artistesTableau(e)[col].path;
+  if(!path){if(!v)return;let j=e.music.findIndex((x,k)=>!String(x||"").trim()&&!(e.roles&&e.roles["music."+k]));if(j<0){j=e.music.length;e.music.push("")}
+    path="music."+j;e.roles=e.roles||{};e.roles[path]=TB_ROLE[col-8]}
+  const [g,k]=path.split(".");if(g==="houpa")e.houpa=v;else e[g][+k]=v;
+  evTouch(e);renderTableau();try{renderCrmSafe()}catch(err){}}
 function lignesTableau(){const out=[],vus=new Set();
   EVS.filter(e=>!e.hidden).forEach(e=>{const d=devisById(e.devisId);if(d){if(d.hidden)return;vus.add(d.id)}
     const st=d?devisStatut(d):({confirme:"confirme",option:"option",perdu:"perdu",qualifier:"en_cours"}[e.statut]||"en_cours");
@@ -2446,7 +2468,7 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;const L=lign
   $("tbPer").innerHTML=[["avenir","À venir"],["passe","Passées"],["tout","Toutes"]].map(([k,l])=>`<button type="button" data-tbp="${k}" aria-pressed="${TB.per===k}">${l}</button>`).join("");
   $("tbSt").innerHTML=[["actifs","Toutes affaires"],["confirme","Confirmé"],["option","Option"],["en_cours","En cours"],["perdu","Perdu"]].map(([k,l])=>`<button type="button" data-tbs="${k}" aria-pressed="${TB.st===k}">${l}</button>`).join("");
   const tot=rows.reduce((a,r)=>(a.ht+=+r.ht||0,a.paye+=+r.paye||0,a.reste+=+r.reste||0,a),{ht:0,paye:0,reste:0});
-  let mois="";const t0=todayIso();
+  let mois="";const t0=todayIso();const LB=listesBooking(),conf=conflicts();
   tb.innerHTML=`<thead><tr><th>Date</th><th>Client</th><th>Lieu</th><th>Formule</th><th class="r">Montant HT</th><th>Affaire</th><th>Devis</th><th>Contrat</th><th class="r">Encaissé</th><th class="r">Reste</th><th>Équipe</th>${TB_ART.map((a,i)=>`<th class="art ${i<5?"g-tech":i<8?"g-chant":"g-music"}">${a}</th>`).join("")}</tr></thead><tbody>`+
     (rows.length?rows.map((r,i)=>{const dt=pd(r.date);const m=dt?cap(MOIS[dt.getMonth()])+" "+dt.getFullYear():"Date à définir";
       const g=m!==mois?(mois=m,`<tr class="tb-mois"><td colspan="${11+TB_ART.length}"><span>${m}</span></td></tr>`):"";
@@ -2459,15 +2481,19 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;const L=lign
         <td>${r.contrat?`<span class="cpill c-${r.contrat.k}">${CST[r.contrat.k]}</span>`:"—"}</td>
         <td class="r num">${r.paye?fmtE(r.paye):"—"}</td><td class="r num ${r.reste>0?"due":""}">${r.reste!=null&&r.ht?fmtE(r.reste):"—"}</td>
         <td class="${r.equipe&&r.equipe!=="complète"?"due":""}">${esc(r.equipe||"—")}</td>
-        ${artistesTableau(r.ev).map(a=>`<td class="art">${!a?"":a.free?`<span class="apourvoir">à pourvoir</span>`:esc(a.v)}</td>`).join("")}</tr>`}).join("")
+        ${(r.ev||r.devis)?artistesTableau(r.ev).map((a,c)=>selectBooking(a,c,i,LB,r.ev&&conf.get(r.ev.id))).join(""):TB_ART.map(()=>"<td class=art></td>").join("")}</tr>`}).join("")
      :`<tr><td colspan="${11+TB_ART.length}" class="hint" style="padding:16px">Aucune date pour ce filtre.</td></tr>`)+
     `</tbody><tfoot><tr><td colspan="2">${rows.length} date${rows.length>1?"s":""}</td><td colspan="2"></td><td class="r num">${fmtE(tot.ht)}</td><td colspan="3"></td><td class="r num">${fmtE(tot.paye)}</td><td class="r num">${fmtE(tot.reste)}</td><td></td>${TB_ART.map(()=>"<td></td>").join("")}</tr></tfoot>`;
   tb._rows=rows};
 document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=e.target.closest("[data-tbs]"),tr=e.target.closest("[data-tbr]");
   if(p){TB.per=p.dataset.tbp;renderTableau()}if(st){TB.st=st.dataset.tbs;renderTableau()}
-  if(tr){const r=$("tbTable")._rows[+tr.dataset.tbr];if(!r)return;
+  if(tr&&!e.target.closest("td.art")){const r=$("tbTable")._rows[+tr.dataset.tbr];if(!r)return;
     if(r.devis){if(S.id!==r.devis.id){saveNow();S=migrate(clone(r.devis));renderAll()}showTab("devis")}else if(r.ev)openEvEditor(r.ev.id)}});
 if($("tbQ"))$("tbQ").oninput=e=>{TB.q=e.target.value;renderTableau()};
+document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest(".tbsel");if(!sel)return;
+  const r=$("tbTable")._rows[+sel.dataset.tbi],col=+sel.dataset.col;if(!r)return;let v=sel.value;
+  if(v==="__autre"){v=(prompt(TB_ART[col]+" : nom de l’artiste")||"").trim();if(!v){renderTableau();return}}
+  ecrireBooking(r,col,v)});
 if($("tbXlsx"))$("tbXlsx").onclick=async()=>{if(!libsReady(["ExcelJS"]))return msg("tbMsg","La bibliothèque Excel n’est pas chargée. Actualisez la page.",1);
   const rows=filtreTableau(lignesTableau());const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet("Global LFC");
   ws.columns=[["Date",14],["Jour",11],["Client",32],["Lieu",26],["Formule",16],["Montant HT",13],["Affaire",12],["Devis",15],["Contrat",22],["Encaissé",12],["Reste",12],["Équipe",16],...TB_ART.map(a=>[a,14])].map(([header,width])=>({header,width}));
