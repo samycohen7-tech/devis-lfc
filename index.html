@@ -506,30 +506,37 @@ html.signer-mode main{padding-bottom:120px}
 .tb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .tb-bar input{flex:1 1 220px;max-width:340px}
 .tb-wrap{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-.tb{border-collapse:separate;border-spacing:0;width:100%;min-width:2900px;font-size:13px}
+.tb{border-collapse:separate;border-spacing:0;width:100%;min-width:1840px;font-size:12px}
 .tb td.num,.tb td.r{white-space:nowrap}.tb td:nth-child(11),.tb td:nth-child(4),.tb td:nth-child(6){white-space:nowrap}
-.tb th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:8px 10px;white-space:nowrap;font-size:12px;letter-spacing:.03em}
-.tb td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
+.tb th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:6px 6px;white-space:normal;line-height:1.15;font-size:11px;letter-spacing:.02em}
+.tb td{padding:5px 6px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
 .tb td:last-child{border-right:0}
-.tb td:first-child,.tb th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);width:118px;min-width:118px;max-width:118px}.tb th:first-child{z-index:3;background:var(--navy)}
-.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2){position:sticky;left:118px;z-index:1;background:var(--surface);width:190px;min-width:190px;max-width:190px}
-.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:sticky;left:308px;z-index:1;background:var(--surface);width:170px;min-width:170px;max-width:170px;box-shadow:3px 0 0 var(--line)}
+.tb td:first-child,.tb th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);width:100px;min-width:100px;max-width:100px}.tb th:first-child{z-index:3;background:var(--navy)}
+.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2){position:sticky;left:100px;z-index:1;background:var(--surface);width:160px;min-width:160px;max-width:160px}
+.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:sticky;left:260px;z-index:1;background:var(--surface);width:140px;min-width:140px;max-width:140px;box-shadow:3px 0 0 var(--line)}
 .tb thead tr:first-child th:nth-child(2),.tb thead tr:first-child th:nth-child(3){z-index:3;background:var(--navy)}
 .tb tbody tr[data-tbr]:nth-child(even) td:nth-child(2),.tb tbody tr[data-tbr]:nth-child(even) td:nth-child(3){background:var(--surface-2)}
 .tb tbody tr[data-tbr]:hover td:nth-child(-n+3){background:#FFF7DA}
 .tb .tb-mois td{position:static;max-width:none;width:auto}.tb .tb-mois td span{position:sticky;left:10px;display:inline-block}
 .tb tfoot td:first-child{max-width:none;width:auto;box-shadow:3px 0 0 var(--line)}
 body.tab-global main{max-width:none;padding-inline:8px}
+@media (min-width:1880px){
+  .tb-wrap{overflow:visible;max-height:none}
+  .tb{min-width:0}
+  body.tab-global .tb thead tr:first-child th{top:var(--tbtop,0px)}
+  body.tab-global .tb .tb-fil th{top:calc(var(--tbtop,0px) + 40px)}
+  .tb td:first-child,.tb th:first-child,.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){left:auto}
+}
 @media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:static;box-shadow:none;max-width:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
-.tb thead tr:first-child th{height:36px}
-.tb .tb-fil th{top:36px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:nth-child(-n+3){background:#E9EDF4;z-index:3}
+.tb thead tr:first-child th{height:40px}
+.tb .tb-fil th{top:40px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:nth-child(-n+3){background:#E9EDF4;z-index:3}
 .tb .tb-fil input{width:100%;min-width:60px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
 .tb .tb-fil input.on{border-color:var(--bordeaux);background:#FFF7DA;font-weight:700}
 .tb th.tri{cursor:pointer;user-select:none}.tb th.tri i{font-style:normal;opacity:.45;margin-left:5px;font-size:10px}.tb th.tri.actif i{opacity:1;color:#FFD86B}.tb th.tri:hover i{opacity:1}
 .tb-filtres{font-size:13px;color:var(--muted)}.tb-filtres label{display:flex;align-items:center;gap:6px;font-weight:600}.tb-filtres select{padding:5px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font:inherit;color:var(--ink)}
 .tb th.art{text-align:center;font-size:11px}.tb th.g-tech{background:#24406E}.tb th.g-chant{background:#5A1828}.tb th.g-music{background:#2C5545}
-.tb td.art{text-align:center;white-space:nowrap;min-width:112px;padding:3px 4px}
-.tbcell{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:5px 4px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tb td.art{text-align:center;white-space:nowrap;min-width:66px;padding:2px 2px}
+.tbcell{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:4px 2px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
 .tbcell:hover{border-color:var(--line);background:#fff}.tb td.art.vide .tbcell{color:var(--line)}.tb td.art.vide:hover .tbcell{color:var(--muted)}
 .tb td.art.is-free .tbcell{color:var(--bordeaux);font-weight:700}.tb td.art.conflit .tbcell{color:#B3261E;font-weight:700}
 .tbpop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(10,18,32,.25);display:flex;flex-direction:column;max-height:min(420px,70vh)}
@@ -2542,7 +2549,9 @@ function valTri(r,k){if(k.startsWith("art")){const a=artistesTableau(r.ev)[+k.sl
 function trierTableau(rows){const {k,dir}=TB.sort;return rows.map((r,i)=>[r,valTri(r,k),i]).sort((x,y)=>{const a=x[1],b=y[1];
     if(a===""||a==null)return b===""||b==null?x[2]-y[2]:1;if(b===""||b==null)return -1;
     const c=typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b),"fr",{numeric:true,sensitivity:"base"});return c?c*dir:x[2]-y[2]}).map(x=>x[0])}
-window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;const L=lignesTableau(),rows=filtreTableau(L);
+function hauteurEntete(){const h=document.querySelector("header.top"),n=document.querySelector("nav.tabs");document.documentElement.style.setProperty("--tbtop",((h?h.offsetHeight:0)+(n?n.offsetHeight:0))+"px")}
+addEventListener("resize",hauteurEntete);
+window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;hauteurEntete();const L=lignesTableau(),rows=filtreTableau(L);
   const tous=new Map();L.forEach(r=>artistesTableau(r.ev).forEach(a=>{if(a.v&&!a.free&&!tous.has(nk(a.v)))tous.set(nk(a.v),a.v)}));
   $("tbArt").innerHTML=`<option value="">Tous</option>`+[...tous.values()].sort((a,b)=>a.localeCompare(b,"fr")).map(n=>`<option ${nk(n)===nk(TB.art)?"selected":""}>${esc(n)}</option>`).join("");
   $("tbCtr").value=TB.ctr;$("tbEq").value=TB.eq;
