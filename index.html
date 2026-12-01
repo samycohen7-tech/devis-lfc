@@ -51,6 +51,8 @@ h3{font-family:var(--f-display);font-weight:600;font-size:16px;letter-spacing:.0
 .f{display:flex;flex-direction:column;gap:4px;min-width:0}
 .f.wide{grid-column:1/-1}
 .f label{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:flex;gap:6px;align-items:center}
+.dday{margin-left:auto;text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;color:var(--bordeaux)}
+.dday:empty{display:none}
 input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:7px 9px;min-width:0}
 textarea{resize:vertical;min-height:70px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -762,6 +764,9 @@ document.addEventListener("change",e=>{const el=e.target;if(el.dataset.k&&el.tag
 function refresh(){renderSum();renderPreview();renderMeta();if(!document.getElementById("pContrat").hidden){renderContrat()}}
 
 /* ============ Rendu : client ============ */
+/* jour de la semaine affiché à côté de la date de l’événement */
+function jourSemaine(iso){const d=pd(iso);return d?JOURS[d.getDay()]:""}
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.k==="client.date"){const j=document.getElementById("dDay");if(j)j.textContent=jourSemaine(e.target.value)}});
 function inp(k,label,opts={}){const v=getP(S,k)??"";const type=opts.type||"text";
   return `<div class="f ${opts.wide?"wide":""}"><label for="i_${k}">${label}</label><input id="i_${k}" type="${type}" data-k="${k}" ${opts.num?'data-t="num"':""} value="${esc(v)}" ${opts.ph?`placeholder="${esc(opts.ph)}"`:""}></div>`}
 function renderClient(){
@@ -778,7 +783,7 @@ function renderClient(){
   </div>
   <div class="fields">
     ${inp("client.nom",pro?"Contact (nom)":"Clients")}
-    ${inp("client.date","Date de l’événement",{type:"date"})}
+    ${inp("client.date",`Date de l’événement <span class="dday" id="dDay">${jourSemaine(c.date)}</span>`,{type:"date"})}
     ${inp("client.horaires","Horaires",{ph:"21h à 1h00"})}
     ${inp("client.lieu","Lieux",{ph:"Lieux"})}
     ${inp("client.email","@",{type:"email",ph:"client@mail.com"})}
