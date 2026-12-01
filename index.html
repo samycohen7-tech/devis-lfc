@@ -502,6 +502,17 @@ html.signer-mode main{padding-bottom:120px}
 #clientBar .cdone small{font-weight:400;font-size:13px;opacity:.85}
 .sigstyles.one{grid-template-columns:1fr}.sigstyles.one .sigstyle{cursor:default;min-height:120px}.sigstyles.one .sigstyle span{font-size:40px}.sigstyles.one .sigstyle em{font-size:24px}
 #lfcModal .seg.sigalt{display:flex;justify-content:center;border:0;gap:6px}#lfcModal .seg.sigalt button{border:1px solid var(--line);border-radius:5px;font-size:13px;padding:6px 10px}
+#lfcModal .panel.full{width:100%;max-width:none;padding:0;background:var(--bg)}
+.cfpage{width:min(1200px,100%);margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:12px}
+.cfhead{gap:12px;align-items:center}.cfhead .hint{margin-left:auto}
+.cfrow{display:grid;grid-template-columns:150px minmax(0,1.5fr) minmax(0,1.1fr) 110px minmax(0,1.6fr) 140px;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:6px}
+.cfrow>span{min-width:0;display:flex;flex-direction:column;gap:2px}.cfrow small{color:var(--muted);font-size:12px}
+.cfrow .r{text-align:right;align-items:flex-end}.cfrow .cfdate b{color:var(--bordeaux)}
+.cfrow .cfact{flex-direction:row;gap:6px;justify-content:flex-end}.cfrow.cur{border-color:var(--bordeaux)}.cfrow.passe{opacity:.7}
+.cfrow .cpill{align-self:flex-start}
+.cfth{background:none;border:0;padding:0 12px;margin:4px 0 2px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cfmois{font-family:var(--f-display);font-size:17px;letter-spacing:.05em;text-transform:uppercase;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--bordeaux);color:var(--ink)}
+@media (max-width:800px){.cfrow{grid-template-columns:1fr auto;gap:4px 10px}.cfrow>span:nth-child(3),.cfrow>span:nth-child(4){display:none}.cfrow .cfdate{grid-column:1/-1;flex-direction:row;gap:6px}.cfrow .cfact{grid-row:2/4;grid-column:2}.cfth{display:none}}
 #lfcModal .seg.cfseg{display:grid;grid-template-columns:repeat(4,1fr)}#lfcModal .seg.cfseg button{padding:8px 4px;font-size:13px}
 .cpill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-right:4px}
 .c-signe{background:#E3F4EA;color:#1F7A4D}.c-attente{background:#FFF4D6;color:#8A6200}.c-envoye{background:#E6EEF9;color:#1F4E8C}.c-brouillon{background:var(--surface-2);color:var(--muted)}
@@ -2031,7 +2042,7 @@ const _rcp=renderContratPreview;renderContratPreview=function(){_rcp.apply(this,
 /* ---------- Fenêtre générique ---------- */
 function modal(html,wide){let m=$("lfcModal");if(!m){m=document.createElement("div");m.id="lfcModal";m.className="drawer";m.innerHTML='<div class="panel" role="dialog"></div>';document.body.appendChild(m);
     m.addEventListener("click",e=>{if(e.target===m)closeModal()})}
-  m.querySelector(".panel").className="panel"+(wide?" wide":"");m.querySelector(".panel").innerHTML=html;m.hidden=false;return m.querySelector(".panel")}
+  m.querySelector(".panel").className="panel"+(wide==="full"?" full":wide?" wide":"");m.querySelector(".panel").innerHTML=html;m.hidden=false;return m.querySelector(".panel")}
 function closeModal(){const m=$("lfcModal");if(m)m.hidden=true}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 
@@ -2314,13 +2325,15 @@ function etatContrat(d){
   return {k:"brouillon",t:"pas encore envoyé"}}
 let CF_FILTRE="tous",CF_Q="";
 function tousLesContrats(){const m=new Map();LIST.forEach(d=>m.set(d.id,d));if(S)m.set(S.id,S);
-  return [...m.values()].filter(d=>!d.hidden&&aUnContrat(d)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))}
+  return [...m.values()].filter(d=>!d.hidden&&aUnContrat(d)).sort((a,b)=>{const x=a.client.date||"",y=b.client.date||"";
+    if(x&&y)return x<y?-1:x>y?1:0;if(x||y)return x?-1:1;return (b.updatedAt||0)-(a.updatedAt||0)})}
 function openContrats(){
-  modal(`<div class="row"><h2 style="margin:0">Mes contrats</h2><span style="margin-left:auto"></span><button class="btn sm" type="button" data-sig="close">Fermer</button></div>
+  modal(`<div class="cfpage">
+   <div class="row cfhead"><button class="btn sm" type="button" data-sig="close">← Retour</button><h2 style="margin:0">Mes contrats</h2><span class="hint">classés par date d’événement</span></div>
    <input type="text" id="cfQ" placeholder="Rechercher un client, un lieu, un numéro…" value="${esc(CF_Q)}">
    <div class="seg cfseg" id="cfSeg" role="group" aria-label="Filtrer"></div>
    <div class="msg err" id="cfErr" hidden></div>
-   <div class="dlist" id="cfList"></div>`,true);
+   <div id="cfList"></div></div>`,"full");
   $("cfQ").oninput=e=>{CF_Q=e.target.value;renderContrats()};
   $("cfSeg").onclick=e=>{const b=e.target.closest("[data-cf]");if(b){CF_FILTRE=b.dataset.cf;renderContrats()}};
   renderContrats();checkRemote()}
@@ -2329,11 +2342,16 @@ function renderContrats(){if(!$("cfList"))return;const ce=$("cfErr");if(ce){ce.h
   $("cfSeg").innerHTML=[["tous","Tous"],["signe","Signés"],["attente","En attente"],["nonsigne","Non signés"]].map(([k,l])=>`<button type="button" data-cf="${k}" aria-pressed="${CF_FILTRE===k}">${l} <span class="cnt">${cnt[k]}</span></button>`).join("");
   const q=CF_Q.trim().toLowerCase();
   const rows=L.filter(d=>{const k=etatContrat(d).k;return (CF_FILTRE==="tous"||(CF_FILTRE==="nonsigne"?["envoye","brouillon"].includes(k):k===CF_FILTRE))&&(!q||[d.numero,clientLabel(d),d.client.lieu,d.client.email].join(" ").toLowerCase().includes(q))});
-  $("cfList").innerHTML=rows.length?rows.map(d=>{const e=etatContrat(d),k=calc(d);return `<div class="ditem ${d.id===S.id?"cur":""}">
-    <div><div class="t">${esc(clientLabel(d)||"Client à renseigner")}</div>
-     <div class="s num">${esc(d.numero)} · ${d.client.date?dShort(d.client.date):"date à définir"}${d.client.lieu?" · "+esc(d.client.lieu):""} · ${fmtE(k.ht)} HT</div>
-     <div class="s"><span class="cpill c-${e.k}">${CST[e.k]}</span> ${esc(e.t)}</div></div>
-    <div class="row"><button class="btn sm primary" type="button" data-cfo="${d.id}">Ouvrir</button><button class="btn sm" type="button" data-cfp="${d.id}">PDF</button></div></div>`}).join("")
+  let mois="";const t0=todayIso();
+  $("cfList").innerHTML=rows.length?`<div class="cfrow cfth"><span>Date de l’événement</span><span>Client</span><span>Lieu</span><span class="r">Montant HT</span><span>Contrat</span><span></span></div>`+rows.map(d=>{const e=etatContrat(d),k=calc(d),dt=pd(d.client.date);
+    const m=dt?cap(MOIS[dt.getMonth()])+" "+dt.getFullYear():"Date à définir";const grp=m!==mois?(mois=m,`<div class="cfmois">${m}</div>`):"";
+    return grp+`<div class="cfrow ${d.id===S.id?"cur":""} ${d.client.date&&d.client.date<t0?"passe":""}">
+    <span class="cfdate">${dt?`<b>${JOURS[dt.getDay()]}</b> ${dShort(d.client.date)}`:"—"}</span>
+    <span><b>${esc(clientLabel(d)||"Client à renseigner")}</b><small class="num">${esc(d.numero)}</small></span>
+    <span>${esc(d.client.lieu||"—")}</span>
+    <span class="r num">${fmtE(k.ht)}</span>
+    <span><span class="cpill c-${e.k}">${CST[e.k]}</span><small>${esc(e.t)}</small></span>
+    <span class="cfact"><button class="btn sm primary" type="button" data-cfo="${d.id}">Ouvrir</button><button class="btn sm" type="button" data-cfp="${d.id}">PDF</button></span></div>`}).join("")
     :`<div class="hint">${L.length?"Aucun contrat pour ce filtre.":"Aucun contrat pour l’instant. Un contrat apparaît ici dès que vous le préparez, l’envoyez ou le faites signer."}</div>`}
 function ouvrirContrat(id){const d=LIST.find(x=>x.id===id)||(S.id===id?S:null);if(!d)return;
   if(S.id!==id){saveNow();S=migrate(clone(d));renderAll()}closeModal();showTab("contrat")}
