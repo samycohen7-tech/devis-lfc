@@ -2471,7 +2471,7 @@ function texteCase(r,k){if(k.startsWith("art")){const a=artistesTableau(r.ev)[+k
     case "client":return r.client||"client à renseigner";default:return r[k]||""}}
 const TB_ST={confirme:"Confirmé",option:"Option",en_cours:"En cours",perdu:"Perdu"};
 /* Booking : Technicien 1-5, Chant 1-3, puis les instruments retrouvés par rôle (ou par la liste des artistes) */
-const TB_ART=[...[1,2,3,4,5].map(i=>"Technicien "+i),...[1,2,3].map(i=>"Chant "+i),"Saxophone","Trompette","Pianiste","Guitariste"];
+const TB_ART=["TECH 1 - INGE","TECH 2 - LIGHT","TECH 3","TECH 4","TECH 5",...[1,2,3].map(i=>"Chant "+i),"Saxophone","Trompette","Pianiste","Guitariste"];
 const TB_INSTR=[[/sax/i,"sax"],[/tromp/i,null],[/pian|clavier/i,null],[/guitar/i,null]];
 const TB_ROLE=["Saxophoniste","Trompettiste","Pianiste","Guitariste"];
 function artistesTableau(e){if(!e)return TB_ART.map(()=>({v:"",free:false,path:null}));const cell=(v,path)=>{v=String(v||"").trim();return {v,free:!!v&&isFree(v),path}};
