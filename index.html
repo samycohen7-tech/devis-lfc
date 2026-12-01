@@ -2500,22 +2500,24 @@ function selectBooking(a,i,ri,L,conf){const dbl=a.v&&!a.free&&conf&&conf.some(n=
 /* Contrat signé joint à la main : rangé dans la base « LFC Signatures », table « Contrats signés » */
 const CSG={table:"tblGVYrggrw42g5fu",fichier:"fldw8Ri4d3ZHf6ofB"};
 const atH=()=>({Authorization:"Bearer "+atToken(),"Content-Type":"application/json"});
-function joindreContratSigne(d){if(!atToken())return msg("tbMsg","Connectez-vous d’abord à la base partagée.",1);
+function joindreContratSigne(d){const estDevis=!!(d.client&&d.formules);if(!atToken())return msg("tbMsg","Connectez-vous d’abord à la base partagée.",1);
   const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,.pdf";
   inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;
     if(f.size>5e6)return msg("tbMsg","Ce PDF fait "+(f.size/1e6).toFixed(1)+" Mo : la limite est de 5 Mo. Compressez-le puis réessayez.",1);
-    msg("tbMsg","Envoi du contrat signé de "+(clientLabel(d)||d.numero)+"…");
+    const nomC=estDevis?clientLabel(d):(d.client||""),dateC=estDevis?d.client.date:d.date;
+    msg("tbMsg","Envoi du contrat signé de "+(nomC||d.numero||"cette date")+"…");
     try{const b64=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(",")[1]);fr.onerror=ko;fr.readAsDataURL(f)});
       const base=`https://api.airtable.com/v0/${SIGN.base}/${CSG.table}`;let rec=d.contratSigne&&d.contratSigne.rec;
-      const champs={"Devis":d.id,"Numéro":d.numero||"","Client":clientLabel(d)||"","Date événement":d.client.date?dShort(d.client.date):"","Ajouté le":nowTxt(Date.now())};
+      const champs={"Devis":d.id,"Numéro":d.numero||"","Client":nomC||"","Date événement":dateC?dShort(dateC):"","Ajouté le":nowTxt(Date.now())};
       if(rec){const r=await fetch(base+"/"+rec,{method:"PATCH",headers:atH(),body:JSON.stringify({fields:{...champs,"Fichier":[]}})});if(r.status===404||r.status===422)rec=null;else if(!r.ok)throw {status:r.status}}
       if(!rec){const r=await fetch(base,{method:"POST",headers:atH(),body:JSON.stringify({records:[{fields:champs}]})});if(!r.ok)throw {status:r.status};rec=(await r.json()).records[0].id}
       const u=await fetch(`https://content.airtable.com/v0/${SIGN.base}/${rec}/${CSG.fichier}/uploadAttachment`,{method:"POST",headers:atH(),body:JSON.stringify({contentType:"application/pdf",file:b64,filename:f.name})});
       if(!u.ok)throw {status:u.status};
-      const x=d.id===S.id?S:d;x.contratSigne={rec,nom:f.name,taille:f.size,at:Date.now()};
-      if(devisStatut(x)!=="confirme")x.statut="confirme";
-      if(x===S){touch();refresh()}else await saveDevisObj(x);try{syncDevisEvent(x)}catch(err){}
-      renderTableau();renderContrats();msg("tbMsg","Contrat signé joint ✓ · "+f.name)}
+      const info={rec,nom:f.name,taille:f.size,at:Date.now()};
+      if(estDevis){const x=d.id===S.id?S:d;x.contratSigne=info;if(devisStatut(x)!=="confirme")x.statut="confirme";
+        if(x===S){touch();refresh()}else await saveDevisObj(x);try{syncDevisEvent(x)}catch(err){}}
+      else{d.contratSigne=info;if(d.statut!=="confirme")d.statut="confirme";evTouch(d)}
+      renderTableau();try{renderContrats()}catch(err){}msg("tbMsg","Contrat signé joint ✓ · "+f.name)}
     catch(e){const st=e&&e.status;msg("tbMsg",st===401||st===403?"Votre clé principale n’a pas le droit d’écrire dans la base « LFC Signatures » (airtable.com/create/tokens → droit data.records:write).":"Envoi impossible"+(st?" (erreur "+st+")":" (connexion ?)")+". Réessayez.",1)}};
   inp.click()}
 async function ouvrirContratSigne(d){const cs=d.contratSigne;if(!cs||!cs.rec)return;const w=window.open("","_blank");
@@ -2586,7 +2588,7 @@ function lignesTableau(){const out=[],vus=new Set();
     const st=d?devisStatut(d):({confirme:"confirme",option:"option",perdu:"perdu",qualifier:"en_cours"}[e.statut]||"en_cours");
     const si=staffInfo(e);
     out.push({date:(d&&d.client.date)||e.date||"",client:(d&&clientLabel(d))||e.client||"",lieu:(d&&d.client.lieu)||e.lieu||"",formule:d?calc(d).f.nom:(e.formule||""),
-      ht:ttcOf(e),paye:paidOf(e),reste:resteOf(e),st,devis:d,ev:e,contrat:d&&aUnContrat(d)?etatContrat(d):null,
+      ht:ttcOf(e),paye:paidOf(e),reste:resteOf(e),st,devis:d,ev:e,contrat:d&&aUnContrat(d)?etatContrat(d):e.contratSigne?{k:"signe",t:`PDF signé joint le ${nowTxt(e.contratSigne.at)}`}:null,
       equipe:st==="confirme"?(si.incomplet?(si.libres?si.libres+" à pourvoir":"à compléter"):"complète"):"",com:e.commentaires||(d&&d.commentaire)||""})});
   LIST.concat(S&&!LIST.some(x=>x.id===S.id)?[S]:[]).forEach(d0=>{const d=d0.id===S.id?S:d0;if(d.hidden||vus.has(d.id)||evForDevis(d))return;
     if(!clientLabel(d)&&!d.client.date)return;const k=calc(d);
@@ -2635,7 +2637,8 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;hauteurEntet
         <td><b>${esc(r.client||"Client à renseigner")}</b></td><td>${esc(r.lieu||"—")}</td><td>${esc(r.formule||"—")}</td>
         <td class="r num">${r.ht!=null?fmtE(r.ht):"—"}</td>
         <td class="nowrap">${r.devis?esc(r.devis.numero):"—"}</td>
-        <td class="nowrap">${r.contrat?`<span class="cpill c-${r.contrat.k}">${CST[r.contrat.k]}</span>`:"—"}${r.devis?`<button type="button" class="tbpdf" data-tbpdf="${i}" title="Ouvrir le contrat PDF généré par l’outil">📄 PDF</button>`+(r.devis.contratSigne?`<button type="button" class="tbpdf ok" data-tbsig="${i}" title="Ouvrir le contrat signé joint (${esc(r.devis.contratSigne.nom||"")})">📎 Signé</button><button type="button" class="tbpdf" data-tbup="${i}" title="Remplacer le contrat signé">↻</button>`:`<button type="button" class="tbpdf up" data-tbup="${i}" title="Joindre le contrat signé (PDF)">⬆ PDF signé</button>`):""}</td>
+        <td class="nowrap">${r.contrat?`<span class="cpill c-${r.contrat.k}">${CST[r.contrat.k]}</span>`:"—"}${r.devis?`<button type="button" class="tbpdf" data-tbpdf="${i}" title="Ouvrir le contrat PDF généré par l’outil">📄 PDF</button>`:""}${(()=>{const cib=r.devis||(r.ev&&(r.st==="confirme"||r.ev.contratSigne)?r.ev:null);if(!cib)return "";
+          return cib.contratSigne?`<button type="button" class="tbpdf ok" data-tbsig="${i}" title="Ouvrir le contrat signé joint (${esc(cib.contratSigne.nom||"")})">📎 Signé</button><button type="button" class="tbpdf" data-tbup="${i}" title="Remplacer le contrat signé">↻</button>`:`<button type="button" class="tbpdf up" data-tbup="${i}" title="Joindre le contrat signé (PDF)">⬆ PDF signé</button>`})()}</td>
         ${(r.ev||r.devis)?artistesTableau(r.ev).map((a,c)=>selectBooking(a,c,i,LB,r.ev&&conf.get(r.ev.id))).join(""):TB_ART.map(()=>"<td class=art></td>").join("")}
         <td class="com"><div class="tbcom" contenteditable="true" data-tbcom="${i}" spellcheck="true" data-ph="＋">${esc(r.com)}</div></td></tr>`}).join("")
      :`<tr><td colspan="${9+TB_ART.length}" class="hint" style="padding:16px">Aucune date pour ce filtre.</td></tr>`)+
@@ -2659,8 +2662,8 @@ addEventListener("resize",()=>{if(!$("pTab").hidden)appliquerLargeurs()});
 document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=e.target.closest("[data-tbs]"),tr=e.target.closest("[data-tbr]");
   if(p){TB.per=p.dataset.tbp;renderTableau()}if(st){TB.st=st.dataset.tbs;renderTableau()}
   const stB=e.target.closest("[data-tbst]");if(stB){e.stopPropagation();ouvrirPopStatut(stB);return}
-  const upB=e.target.closest("[data-tbup]");if(upB){const r=$("tbTable")._rows[+upB.dataset.tbup];if(r&&r.devis)joindreContratSigne(r.devis);return}
-  const sgB=e.target.closest("[data-tbsig]");if(sgB){const r=$("tbTable")._rows[+sgB.dataset.tbsig];if(r&&r.devis)ouvrirContratSigne(r.devis);return}
+  const upB=e.target.closest("[data-tbup]");if(upB){const r=$("tbTable")._rows[+upB.dataset.tbup];if(r&&(r.devis||r.ev))joindreContratSigne(r.devis||r.ev);return}
+  const sgB=e.target.closest("[data-tbsig]");if(sgB){const r=$("tbTable")._rows[+sgB.dataset.tbsig];if(r&&(r.devis||r.ev))ouvrirContratSigne(r.devis||r.ev);return}
   const pdfB=e.target.closest("[data-tbpdf]");if(pdfB){const r=$("tbTable")._rows[+pdfB.dataset.tbpdf];if(r&&r.devis)ouvrirPdfContrat(r.devis);return}
   if(tr&&!e.target.closest("td.art")&&!e.target.closest("td.com")){const r=$("tbTable")._rows[+tr.dataset.tbr];if(!r)return;
     if(r.devis){if(S.id!==r.devis.id){saveNow();S=migrate(clone(r.devis));renderAll()}showTab("devis")}else if(r.ev)openEvEditor(r.ev.id)}});
