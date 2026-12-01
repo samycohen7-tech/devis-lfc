@@ -507,16 +507,17 @@ html.signer-mode main{padding-bottom:120px}
 .tb-bar input{flex:1 1 220px;max-width:340px}
 .tb-wrap{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .tb{border-collapse:separate;border-spacing:0;width:100%;min-width:1840px;font-size:12px}
-.tb td.num,.tb td.r{white-space:nowrap}.tb td:nth-child(11),.tb td:nth-child(4),.tb td:nth-child(6){white-space:nowrap}
+.tb td.num,.tb td.r{white-space:nowrap}.tb td:nth-child(11),.tb td:nth-child(2),.tb td:nth-child(5){white-space:nowrap}
 .tb th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:6px 6px;white-space:normal;line-height:1.15;font-size:11px;letter-spacing:.02em}
 .tb td{padding:5px 6px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
 .tb td:last-child{border-right:0}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);width:100px;min-width:100px;max-width:100px}.tb th:first-child{z-index:3;background:var(--navy)}
-.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2){position:sticky;left:100px;z-index:1;background:var(--surface);width:160px;min-width:160px;max-width:160px}
-.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:sticky;left:260px;z-index:1;background:var(--surface);width:140px;min-width:140px;max-width:140px;box-shadow:3px 0 0 var(--line)}
-.tb thead tr:first-child th:nth-child(2),.tb thead tr:first-child th:nth-child(3){z-index:3;background:var(--navy)}
-.tb tbody tr[data-tbr]:nth-child(even) td:nth-child(2),.tb tbody tr[data-tbr]:nth-child(even) td:nth-child(3){background:var(--surface-2)}
-.tb tbody tr[data-tbr]:hover td:nth-child(-n+3){background:#FFF7DA}
+.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2){position:sticky;left:100px;z-index:1;background:var(--surface);width:86px;min-width:86px;max-width:86px}
+.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:sticky;left:186px;z-index:1;background:var(--surface);width:160px;min-width:160px;max-width:160px}
+.tb tbody tr[data-tbr] td:nth-child(4),.tb thead th:nth-child(4){position:sticky;left:346px;z-index:1;background:var(--surface);width:140px;min-width:140px;max-width:140px;box-shadow:3px 0 0 var(--line)}
+.tb thead tr:first-child th:nth-child(-n+4){z-index:3;background:var(--navy)}
+.tb tbody tr[data-tbr]:nth-child(even) td:nth-child(-n+4){background:var(--surface-2)}
+.tb tbody tr[data-tbr]:hover td:nth-child(-n+4){background:#FFF7DA}
 .tb .tb-mois td{position:static;max-width:none;width:auto}.tb .tb-mois td span{position:sticky;left:10px;display:inline-block}
 .tb tfoot td:first-child{max-width:none;width:auto;box-shadow:3px 0 0 var(--line)}
 body.tab-global main{max-width:none;padding-inline:8px}
@@ -525,11 +526,11 @@ body.tab-global main{max-width:none;padding-inline:8px}
   .tb{min-width:0}
   body.tab-global .tb thead tr:first-child th{top:var(--tbtop,0px)}
   body.tab-global .tb .tb-fil th{top:calc(var(--tbtop,0px) + 40px)}
-  .tb td:first-child,.tb th:first-child,.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){left:auto}
+  .tb td:first-child,.tb th:first-child,.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3),.tb tbody tr[data-tbr] td:nth-child(4),.tb thead th:nth-child(4){left:auto}
 }
-@media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:static;box-shadow:none;max-width:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
+@media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3),.tb tbody tr[data-tbr] td:nth-child(4),.tb thead th:nth-child(4){position:static;box-shadow:none;max-width:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
 .tb thead tr:first-child th{height:40px}
-.tb .tb-fil th{top:40px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:nth-child(-n+3){background:#E9EDF4;z-index:3}
+.tb .tb-fil th{top:40px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:nth-child(-n+4){background:#E9EDF4;z-index:3}
 .tb .tb-fil input{width:100%;min-width:60px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
 .tb .tb-fil input.on{border-color:var(--bordeaux);background:#FFF7DA;font-weight:700}
 .tb th.tri{cursor:pointer;user-select:none}.tb th.tri i{font-style:normal;opacity:.45;margin-left:5px;font-size:10px}.tb th.tri.actif i{opacity:1;color:#FFD86B}.tb th.tri:hover i{opacity:1}
@@ -558,6 +559,7 @@ body.tab-global main{max-width:none;padding-inline:8px}
 .tb tr.passe td{color:var(--muted)}.tb td.due{color:var(--bordeaux);font-weight:700}
 .tb .tb-mois td{background:var(--bg)!important;font-family:var(--f-display);font-size:15px;letter-spacing:.06em;text-transform:uppercase;padding:10px 10px 4px;border-bottom:2px solid var(--bordeaux);cursor:default}
 .tb tfoot td{position:sticky;bottom:0;background:var(--surface);font-weight:700;border-top:2px solid var(--navy)}
+.tbpdf{margin-left:6px;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:1px 6px;font:inherit;font-size:11px;font-weight:700;color:var(--bordeaux);cursor:pointer}.tbpdf:hover{background:#F6E8EC;border-color:var(--bordeaux)}
 .tpill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
 .t-confirme{background:#E3F4EA;color:#1F7A4D}.t-option{background:#FFF4D6;color:#8A6200}.t-en_cours{background:#E6EEF9;color:#1F4E8C}.t-perdu{background:var(--surface-2);color:var(--muted);text-decoration:line-through}
 .tb .cpill{white-space:nowrap}
@@ -2486,6 +2488,11 @@ function listesBooking(){const L={tech:[...TB_LISTES.tech],chant:[...ROSTER.chan
 function selectBooking(a,i,ri,L,conf){const dbl=a.v&&!a.free&&conf&&conf.some(n=>nk(n)===nk(a.v));
   return `<td class="art ${a.free?"is-free":""} ${dbl?"conflit":""} ${a.v?"":"vide"}" data-tbi="${ri}" data-col="${i}" ${dbl?'title="Déjà booké(e) sur une autre date le même jour"':""}><button type="button" class="tbcell">${a.free?"à pourvoir":a.v?esc(a.v):"＋"}</button></td>`}
 /* Liste à cocher : on coche la personne retenue pour le poste */
+/* Contrat PDF d’une date, ouvert dans un nouvel onglet sans quitter le tableau */
+function ouvrirPdfContrat(d){const moi=S;let f=null;S=d.id===moi.id?moi:migrate(clone(d));
+  try{f=pdfOf(exportContratPdf)}finally{S=moi}
+  if(!f)return msg("tbMsg","Connectez-vous à la base partagée pour générer le contrat (RIB et signature).",1);
+  const url=URL.createObjectURL(f.blob);const w=window.open(url,"_blank");if(!w)directSave(f.name,f.blob);setTimeout(()=>URL.revokeObjectURL(url),120000)}
 let popOuvertA=0;function fermerPop(){const x=$("tbPop");if(x)x.remove()}
 function ouvrirPop(td){fermerPop();const r=$("tbTable")._rows[+td.dataset.tbi],col=+td.dataset.col;if(!r)return;
   const a=artistesTableau(r.ev)[col],cur=a.free?"À pourvoir":a.v,L=listesBooking()[TB_GRP(col)];
@@ -2541,7 +2548,7 @@ function filtreTableau(L){const t0=todayIso(),q=TB.q.trim().toLowerCase();
     &&Object.entries(TB.f).every(([k,v])=>!v.trim()||sansAcc(texteCase(r,k)).replace(/\s+/g," ").includes(sansAcc(v.trim()))));
   return trierTableau(rows)}
 /* Tri par colonne (clic sur l’en-tête) ; les cases vides restent toujours en bas */
-const TB_COLS=["date","client","lieu","formule","ht","st","devis","contrat","paye","reste","equipe",...TB_ART.map((a,i)=>"art"+i)];
+const TB_COLS=["date","st","client","lieu","formule","ht","devis","contrat","paye","reste","equipe",...TB_ART.map((a,i)=>"art"+i)];
 const TB_ORDRE_ST={confirme:0,option:1,en_cours:2,perdu:3},TB_ORDRE_CTR={signe:0,attente:1,envoye:2,brouillon:3};
 function valTri(r,k){if(k.startsWith("art")){const a=artistesTableau(r.ev)[+k.slice(3)];return a.free?"~à pourvoir":a.v}
   switch(k){case "devis":return r.devis?r.devis.numero:"";case "st":return TB_ORDRE_ST[r.st];case "contrat":return r.contrat?TB_ORDRE_CTR[r.contrat.k]:"";
@@ -2563,25 +2570,26 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;hauteurEntet
   let mois="";const t0=todayIso();const LB=listesBooking(),conf=conflicts();
   const th=(k,l,cls="")=>`<th class="tri ${cls} ${TB.sort.k===k?"actif":""}" data-tbsort="${k}" title="Trier par ${esc(l)}">${l}<i>${TB.sort.k===k?(TB.sort.dir>0?"▲":"▼"):"⇅"}</i></th>`;
   const parDate=TB.sort.k==="date";
-  tb.innerHTML=`<thead><tr>${th("date","Date")}${th("client","Client")}${th("lieu","Lieu")}${th("formule","Formule")}${th("ht","Montant HT","r")}${th("st","Affaire")}${th("devis","Devis")}${th("contrat","Contrat")}${th("paye","Encaissé","r")}${th("reste","Reste","r")}${th("equipe","Équipe")}${TB_ART.map((a,i)=>th("art"+i,a,"art "+(i<5?"g-tech":i<8?"g-chant":"g-music"))).join("")}</tr>
+  tb.innerHTML=`<thead><tr>${th("date","Date")}${th("st","Statuts")}${th("client","Client")}${th("lieu","Lieu")}${th("formule","Formule")}${th("ht","Montant HT","r")}${th("devis","Devis")}${th("contrat","Contrat")}${th("paye","Encaissé","r")}${th("reste","Reste","r")}${th("equipe","Équipe")}${TB_ART.map((a,i)=>th("art"+i,a,"art "+(i<5?"g-tech":i<8?"g-chant":"g-music"))).join("")}</tr>
     <tr class="tb-fil">${TB_COLS.map(k=>`<th><input type="search" data-tbf="${k}" value="${esc(TB.f[k]||"")}" placeholder="🔍" aria-label="Filtrer la colonne" autocomplete="off" class="${TB.f[k]&&TB.f[k].trim()?"on":""}"></th>`).join("")}</tr></thead><tbody>`+
     (rows.length?rows.map((r,i)=>{const dt=pd(r.date);const m=dt?cap(MOIS[dt.getMonth()])+" "+dt.getFullYear():"Date à définir";
       const g=parDate&&m!==mois?(mois=m,`<tr class="tb-mois"><td colspan="${11+TB_ART.length}"><span>${m}</span></td></tr>`):"";
       return g+`<tr class="${r.date&&r.date<t0?"passe":""}" data-tbr="${i}">
         <td class="nowrap">${dt?`<b>${JOURS[dt.getDay()].slice(0,3)}.</b> ${dShort(r.date)}`:"—"}</td>
+        <td><span class="tpill t-${r.st}">${TB_ST[r.st]||r.st}</span></td>
         <td><b>${esc(r.client||"Client à renseigner")}</b></td><td>${esc(r.lieu||"—")}</td><td>${esc(r.formule||"—")}</td>
         <td class="r num">${r.ht!=null?fmtE(r.ht):"—"}</td>
-        <td><span class="tpill t-${r.st}">${TB_ST[r.st]||r.st}</span></td>
         <td class="nowrap">${r.devis?esc(r.devis.numero):"—"}</td>
-        <td>${r.contrat?`<span class="cpill c-${r.contrat.k}">${CST[r.contrat.k]}</span>`:"—"}</td>
+        <td class="nowrap">${r.contrat?`<span class="cpill c-${r.contrat.k}">${CST[r.contrat.k]}</span>`:"—"}${r.devis?`<button type="button" class="tbpdf" data-tbpdf="${i}" title="Ouvrir le contrat PDF">📄 PDF</button>`:""}</td>
         <td class="r num">${r.paye?fmtE(r.paye):"—"}</td><td class="r num ${r.reste>0?"due":""}">${r.reste!=null&&r.ht?fmtE(r.reste):"—"}</td>
         <td class="${r.equipe&&r.equipe!=="complète"?"due":""}">${esc(r.equipe||"—")}</td>
         ${(r.ev||r.devis)?artistesTableau(r.ev).map((a,c)=>selectBooking(a,c,i,LB,r.ev&&conf.get(r.ev.id))).join(""):TB_ART.map(()=>"<td class=art></td>").join("")}</tr>`}).join("")
      :`<tr><td colspan="${11+TB_ART.length}" class="hint" style="padding:16px">Aucune date pour ce filtre.</td></tr>`)+
-    `</tbody><tfoot><tr><td colspan="3">${rows.length} date${rows.length>1?"s":""}</td><td></td><td class="r num">${fmtE(tot.ht)}</td><td colspan="3"></td><td class="r num">${fmtE(tot.paye)}</td><td class="r num">${fmtE(tot.reste)}</td><td></td>${TB_ART.map(()=>"<td></td>").join("")}</tr></tfoot>`;
+    `</tbody><tfoot><tr><td colspan="4">${rows.length} date${rows.length>1?"s":""}</td><td></td><td class="r num">${fmtE(tot.ht)}</td><td colspan="2"></td><td class="r num">${fmtE(tot.paye)}</td><td class="r num">${fmtE(tot.reste)}</td><td></td>${TB_ART.map(()=>"<td></td>").join("")}</tr></tfoot>`;
   tb._rows=rows};
 document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=e.target.closest("[data-tbs]"),tr=e.target.closest("[data-tbr]");
   if(p){TB.per=p.dataset.tbp;renderTableau()}if(st){TB.st=st.dataset.tbs;renderTableau()}
+  const pdfB=e.target.closest("[data-tbpdf]");if(pdfB){const r=$("tbTable")._rows[+pdfB.dataset.tbpdf];if(r&&r.devis)ouvrirPdfContrat(r.devis);return}
   if(tr&&!e.target.closest("td.art")){const r=$("tbTable")._rows[+tr.dataset.tbr];if(!r)return;
     if(r.devis){if(S.id!==r.devis.id){saveNow();S=migrate(clone(r.devis));renderAll()}showTab("devis")}else if(r.ev)openEvEditor(r.ev.id)}});
 if($("tbQ"))$("tbQ").oninput=e=>{TB.q=e.target.value;renderTableau()};
@@ -2595,9 +2603,9 @@ document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest
 
 if($("tbXlsx"))$("tbXlsx").onclick=async()=>{if(!libsReady(["ExcelJS"]))return msg("tbMsg","La bibliothèque Excel n’est pas chargée. Actualisez la page.",1);
   const rows=filtreTableau(lignesTableau());const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet("Global LFC");
-  ws.columns=[["Date",14],["Jour",11],["Client",32],["Lieu",26],["Formule",16],["Montant HT",13],["Affaire",12],["Devis",15],["Contrat",22],["Encaissé",12],["Reste",12],["Équipe",16],...TB_ART.map(a=>[a,14])].map(([header,width])=>({header,width}));
-  rows.forEach(r=>{const dt=pd(r.date);ws.addRow([dt||"",dt?JOURS[dt.getDay()]:"",r.client,r.lieu,r.formule,r.ht!=null?+r.ht:null,TB_ST[r.st]||r.st,r.devis?r.devis.numero:"",r.contrat?CST[r.contrat.k]:"",r.paye||null,r.reste!=null&&r.ht?r.reste:null,r.equipe,...artistesTableau(r.ev).map(a=>!a?"":a.free?"à pourvoir":a.v)])});
-  ws.getColumn(1).numFmt="dd/mm/yyyy";[6,10,11].forEach(c=>ws.getColumn(c).numFmt='#,##0 "€"');
+  ws.columns=[["Date",14],["Jour",11],["Statuts",12],["Client",32],["Lieu",26],["Formule",16],["Montant HT",13],["Devis",15],["Contrat",22],["Encaissé",12],["Reste",12],["Équipe",16],...TB_ART.map(a=>[a,14])].map(([header,width])=>({header,width}));
+  rows.forEach(r=>{const dt=pd(r.date);ws.addRow([dt||"",dt?JOURS[dt.getDay()]:"",TB_ST[r.st]||r.st,r.client,r.lieu,r.formule,r.ht!=null?+r.ht:null,r.devis?r.devis.numero:"",r.contrat?CST[r.contrat.k]:"",r.paye||null,r.reste!=null&&r.ht?r.reste:null,r.equipe,...artistesTableau(r.ev).map(a=>!a?"":a.free?"à pourvoir":a.v)])});
+  ws.getColumn(1).numFmt="dd/mm/yyyy";[7,10,11].forEach(c=>ws.getColumn(c).numFmt='#,##0 "€"');
   const h=ws.getRow(1);h.font={bold:true,color:{argb:"FFFFFFFF"}};h.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF1B3157"}};ws.views=[{state:"frozen",ySplit:1}];ws.autoFilter={from:{row:1,column:1},to:{row:1,column:12+TB_ART.length}};
   const buf=await wb.xlsx.writeBuffer();offer(`GLOBAL LFC - ${dShort(todayIso()).replace(/\//g,".")}.xlsx`,new Blob([buf]),"tbMsg")};
 if(!$("pTab").hidden)renderTableau();
