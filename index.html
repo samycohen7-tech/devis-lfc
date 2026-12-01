@@ -517,6 +517,10 @@ html.signer-mode main{padding-bottom:120px}
 .tb .tb-mois td{position:static;max-width:none;width:auto}.tb .tb-mois td span{position:sticky;left:10px;display:inline-block}
 .tb tfoot td:first-child{max-width:none;width:auto}
 @media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb th:nth-child(2){position:static;box-shadow:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
+.tb thead tr:first-child th{height:36px}
+.tb .tb-fil th{top:36px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:first-child,.tb .tb-fil th:nth-child(2){background:#E9EDF4}
+.tb .tb-fil input{width:100%;min-width:60px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+.tb .tb-fil input.on{border-color:var(--bordeaux);background:#FFF7DA;font-weight:700}
 .tb th.tri{cursor:pointer;user-select:none}.tb th.tri i{font-style:normal;opacity:.45;margin-left:5px;font-size:10px}.tb th.tri.actif i{opacity:1;color:#FFD86B}.tb th.tri:hover i{opacity:1}
 .tb-filtres{font-size:13px;color:var(--muted)}.tb-filtres label{display:flex;align-items:center;gap:6px;font-weight:600}.tb-filtres select{padding:5px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font:inherit;color:var(--ink)}
 .tb th.art{text-align:center;font-size:11px}.tb th.g-tech{background:#24406E}.tb th.g-chant{background:#5A1828}.tb th.g-music{background:#2C5545}
@@ -2441,7 +2445,14 @@ if($("btnContrats"))$("btnContrats").onclick=openContrats;
 /* =====================================================================
    Onglet « Global » : une ligne par date, planning + devis + contrat réunis, dans l’ordre des dates
    ===================================================================== */
-const TB={per:"avenir",st:"actifs",q:"",art:"",ctr:"tous",eq:"tous",sort:{k:"date",dir:1}};
+const TB={per:"avenir",st:"actifs",q:"",art:"",ctr:"tous",eq:"tous",sort:{k:"date",dir:1},f:{}};
+const sansAcc=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+/* Texte de chaque case, tel qu’on le cherche dans les petites barres de recherche des colonnes */
+function texteCase(r,k){if(k.startsWith("art")){const a=artistesTableau(r.ev)[+k.slice(3)];return a.free?"à pourvoir":a.v}
+  switch(k){case "date":{const d=pd(r.date);return d?JOURS[d.getDay()]+" "+dShort(r.date)+" "+MOIS[d.getMonth()]+" "+d.getFullYear():"date à définir"}
+    case "ht":case "paye":return r[k]?fmtE(r[k])+" "+r[k]:"";case "reste":return r.reste!=null&&r.ht?fmtE(r.reste)+" "+r.reste:"";
+    case "st":return TB_ST[r.st]||"";case "devis":return r.devis?r.devis.numero:"";case "contrat":return r.contrat?CST[r.contrat.k]:"sans contrat";
+    case "client":return r.client||"client à renseigner";default:return r[k]||""}}
 const TB_ST={confirme:"Confirmé",option:"Option",en_cours:"En cours",perdu:"Perdu"};
 /* Booking : Technicien 1-5, Chant 1-3, puis les instruments retrouvés par rôle (ou par la liste des artistes) */
 const TB_ART=[...[1,2,3,4,5].map(i=>"Technicien "+i),...[1,2,3].map(i=>"Chant "+i),"Saxophone","Trompette","Pianiste","Guitariste"];
@@ -2515,7 +2526,8 @@ function filtreTableau(L){const t0=todayIso(),q=TB.q.trim().toLowerCase();
     &&(!q||[r.client,r.lieu,r.formule,r.devis&&r.devis.numero].join(" ").toLowerCase().includes(q))
     &&(!TB.art||artistesTableau(r.ev).some(a=>a.v&&!a.free&&nk(a.v)===nk(TB.art)))
     &&(TB.ctr==="tous"||(TB.ctr==="aucun"?!r.contrat:r.contrat&&(TB.ctr==="nonsigne"?["envoye","brouillon"].includes(r.contrat.k):r.contrat.k===TB.ctr)))
-    &&(TB.eq==="tous"||(TB.eq==="complete"?r.equipe==="complète":!!r.equipe&&r.equipe!=="complète")));
+    &&(TB.eq==="tous"||(TB.eq==="complete"?r.equipe==="complète":!!r.equipe&&r.equipe!=="complète"))
+    &&Object.entries(TB.f).every(([k,v])=>!v.trim()||sansAcc(texteCase(r,k)).replace(/\s+/g," ").includes(sansAcc(v.trim()))));
   return trierTableau(rows)}
 /* Tri par colonne (clic sur l’en-tête) ; les cases vides restent toujours en bas */
 const TB_COLS=["date","client","lieu","formule","ht","st","devis","contrat","paye","reste","equipe",...TB_ART.map((a,i)=>"art"+i)];
@@ -2530,7 +2542,7 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;const L=lign
   const tous=new Map();L.forEach(r=>artistesTableau(r.ev).forEach(a=>{if(a.v&&!a.free&&!tous.has(nk(a.v)))tous.set(nk(a.v),a.v)}));
   $("tbArt").innerHTML=`<option value="">Tous</option>`+[...tous.values()].sort((a,b)=>a.localeCompare(b,"fr")).map(n=>`<option ${nk(n)===nk(TB.art)?"selected":""}>${esc(n)}</option>`).join("");
   $("tbCtr").value=TB.ctr;$("tbEq").value=TB.eq;
-  const nbF=[TB.art,TB.ctr!=="tous",TB.eq!=="tous",TB.q.trim()].filter(Boolean).length;$("tbReset").hidden=!nbF&&TB.sort.k==="date"&&TB.sort.dir===1&&TB.per==="avenir"&&TB.st==="actifs";
+  const nbF=[TB.art,TB.ctr!=="tous",TB.eq!=="tous",TB.q.trim(),...Object.values(TB.f).map(v=>v.trim())].filter(Boolean).length;$("tbReset").hidden=!nbF&&TB.sort.k==="date"&&TB.sort.dir===1&&TB.per==="avenir"&&TB.st==="actifs";
   $("tbTri").textContent=TB.sort.k==="date"&&TB.sort.dir===1?"":"Trié par "+($("tbTable").querySelector(`[data-tbsort="${TB.sort.k}"]`)?.firstChild?.textContent||TB.sort.k)+(TB.sort.dir>0?" (croissant)":" (décroissant)");
   $("tbPer").innerHTML=[["avenir","À venir"],["passe","Passées"],["tout","Toutes"]].map(([k,l])=>`<button type="button" data-tbp="${k}" aria-pressed="${TB.per===k}">${l}</button>`).join("");
   $("tbSt").innerHTML=[["actifs","Toutes affaires"],["confirme","Confirmé"],["option","Option"],["en_cours","En cours"],["perdu","Perdu"]].map(([k,l])=>`<button type="button" data-tbs="${k}" aria-pressed="${TB.st===k}">${l}</button>`).join("");
@@ -2538,7 +2550,8 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;const L=lign
   let mois="";const t0=todayIso();const LB=listesBooking(),conf=conflicts();
   const th=(k,l,cls="")=>`<th class="tri ${cls} ${TB.sort.k===k?"actif":""}" data-tbsort="${k}" title="Trier par ${esc(l)}">${l}<i>${TB.sort.k===k?(TB.sort.dir>0?"▲":"▼"):"⇅"}</i></th>`;
   const parDate=TB.sort.k==="date";
-  tb.innerHTML=`<thead><tr>${th("date","Date")}${th("client","Client")}${th("lieu","Lieu")}${th("formule","Formule")}${th("ht","Montant HT","r")}${th("st","Affaire")}${th("devis","Devis")}${th("contrat","Contrat")}${th("paye","Encaissé","r")}${th("reste","Reste","r")}${th("equipe","Équipe")}${TB_ART.map((a,i)=>th("art"+i,a,"art "+(i<5?"g-tech":i<8?"g-chant":"g-music"))).join("")}</tr></thead><tbody>`+
+  tb.innerHTML=`<thead><tr>${th("date","Date")}${th("client","Client")}${th("lieu","Lieu")}${th("formule","Formule")}${th("ht","Montant HT","r")}${th("st","Affaire")}${th("devis","Devis")}${th("contrat","Contrat")}${th("paye","Encaissé","r")}${th("reste","Reste","r")}${th("equipe","Équipe")}${TB_ART.map((a,i)=>th("art"+i,a,"art "+(i<5?"g-tech":i<8?"g-chant":"g-music"))).join("")}</tr>
+    <tr class="tb-fil">${TB_COLS.map(k=>`<th><input type="search" data-tbf="${k}" value="${esc(TB.f[k]||"")}" placeholder="🔍" aria-label="Filtrer la colonne" autocomplete="off" class="${TB.f[k]&&TB.f[k].trim()?"on":""}"></th>`).join("")}</tr></thead><tbody>`+
     (rows.length?rows.map((r,i)=>{const dt=pd(r.date);const m=dt?cap(MOIS[dt.getMonth()])+" "+dt.getFullYear():"Date à définir";
       const g=parDate&&m!==mois?(mois=m,`<tr class="tb-mois"><td colspan="${11+TB_ART.length}"><span>${m}</span></td></tr>`):"";
       return g+`<tr class="${r.date&&r.date<t0?"passe":""}" data-tbr="${i}">
@@ -2559,8 +2572,11 @@ document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=
   if(tr&&!e.target.closest("td.art")){const r=$("tbTable")._rows[+tr.dataset.tbr];if(!r)return;
     if(r.devis){if(S.id!==r.devis.id){saveNow();S=migrate(clone(r.devis));renderAll()}showTab("devis")}else if(r.ev)openEvEditor(r.ev.id)}});
 if($("tbQ"))$("tbQ").oninput=e=>{TB.q=e.target.value;renderTableau()};
+document.addEventListener("input",e=>{const x=e.target;if(!x.dataset||!x.dataset.tbf)return;const k=x.dataset.tbf,pos=x.selectionStart;TB.f[k]=x.value;
+  const wrap=document.querySelector(".tb-wrap"),sl=wrap?wrap.scrollLeft:0;renderTableau();
+  const n=document.querySelector(`#tbTable [data-tbf="${k}"]`);if(wrap)wrap.scrollLeft=sl;if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(err){}}});
 ["tbArt","tbCtr","tbEq"].forEach(id=>{if($(id))$(id).onchange=e=>{TB[{tbArt:"art",tbCtr:"ctr",tbEq:"eq"}[id]]=e.target.value;renderTableau()}});
-if($("tbReset"))$("tbReset").onclick=()=>{Object.assign(TB,{per:"avenir",st:"actifs",q:"",art:"",ctr:"tous",eq:"tous",sort:{k:"date",dir:1}});$("tbQ").value="";renderTableau()};
+if($("tbReset"))$("tbReset").onclick=()=>{Object.assign(TB,{per:"avenir",st:"actifs",q:"",art:"",ctr:"tous",eq:"tous",sort:{k:"date",dir:1},f:{}});$("tbQ").value="";renderTableau()};
 document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#tbTable th[data-tbsort]");if(!h)return;const k=h.dataset.tbsort;
   TB.sort=TB.sort.k===k?{k,dir:-TB.sort.dir}:{k,dir:1};renderTableau()});
 
