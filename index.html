@@ -519,6 +519,19 @@ html.signer-mode main{padding-bottom:120px}
 @media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb th:nth-child(2){position:static;box-shadow:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
 .tb th.art{text-align:center;font-size:11px}.tb th.g-tech{background:#24406E}.tb th.g-chant{background:#5A1828}.tb th.g-music{background:#2C5545}
 .tb td.art{text-align:center;white-space:nowrap;min-width:112px;padding:3px 4px}
+.tbcell{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:5px 4px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.tbcell:hover{border-color:var(--line);background:#fff}.tb td.art.vide .tbcell{color:var(--line)}.tb td.art.vide:hover .tbcell{color:var(--muted)}
+.tb td.art.is-free .tbcell{color:var(--bordeaux);font-weight:700}.tb td.art.conflit .tbcell{color:#B3261E;font-weight:700}
+.tbpop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(10,18,32,.25);display:flex;flex-direction:column;max-height:min(420px,70vh)}
+.tbpop.sheet{left:0!important;right:0;bottom:0;top:auto!important;width:auto!important;border-radius:14px 14px 0 0;max-height:75vh;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tbpop-h{display:flex;flex-direction:column;padding:10px 36px 8px 12px;border-bottom:1px solid var(--line);position:relative}.tbpop-h span{font-size:12px;color:var(--muted)}
+.tbpop-x{position:absolute;right:6px;top:6px;border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted);padding:4px 8px}
+.tbpop-q{margin:8px 10px 0}
+.tbpop-l{overflow:auto;padding:6px 4px}
+.tbpop-i{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:14px}.tbpop-i:hover{background:var(--surface-2)}
+.tbpop-i input{width:18px;height:18px;accent-color:var(--navy)}.tbpop-i small{margin-left:auto;color:#B3261E;font-size:11px}
+.tbpop-i.pris span{color:var(--muted)}.tbpop-i.free span{color:var(--bordeaux);font-weight:700}.tbpop-i:has(input:checked){background:#E6EEF9;font-weight:700}
+.tbpop-f{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line)}.tbpop-f input{flex:1;min-width:0}
 .tbsel{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:4px 2px;font:inherit;font-size:13px;color:var(--ink);text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none}
 .tbsel:hover,.tbsel:focus{border-color:var(--line);background:#fff}
 .tb td.art.is-free .tbsel{color:var(--bordeaux);font-weight:700}
@@ -1570,7 +1583,7 @@ const ROLES=[["tech","Technique",5],["houpa","Houpa",1],["chant","Chant",3],["mu
 function newEvent(o={}){return Object.assign({id:"ev-"+uid(),date:"",dateTxt:"",client:"",lieu:"",horaires:"",formule:"",montantHT:null,statut:"qualifier",
   tech:["","","","",""],houpa:"",chant:["","",""],music:["","","",""],camion:"",camionNote:"",contrat:{ok:false,date:""},commentaires:"",
   devisId:"",hidden:false,chono:"",roles:{},paiements:[],createdAt:Date.now(),updatedAt:Date.now()},o)}
-const ROSTER={tech:["Théo","Mouloud","Tahar","Simo"],inge:["Arthur"],chant:["Zion","Manu V.","Avi","Maysha","Rudy","Jessie"],sax:["Marco Sax","Maingaud"],batteur:["Julien"],basse:["Samy"],anim:["Steven"]};
+const ROSTER={tech:["Théo","Taha","Simo","Robin","Mouloud"],inge:["Arthur"],chant:["Zion","Manu V.","Avi","Maysha","Rudy","Jessie"],sax:["Marco Sax","Maingaud"],batteur:["Julien"],basse:["Samy"],anim:["Steven"]};
 const CAT_L={tech:"Techniciens",inge:"Ingé son",chant:"Chant",sax:"Saxo",batteur:"Batteur",basse:"Bassiste",anim:"Animateur",techall:"Technique",music:"Musiciens"};
 function catFor(pole,role){const r=String(role||"");if(pole==="houpa")return "houpa";if(/ingé|inge|\bson\b/i.test(r))return "inge";if(/techni/i.test(r))return "tech";if(/chant/i.test(r))return "chant";if(/sax/i.test(r))return "sax";if(/batt/i.test(r))return "batteur";if(/bass/i.test(r))return "basse";if(/anim|dj|percu/i.test(r))return "anim";
   return pole==="tech"?"techall":pole==="houpa"?"houpa":pole==="chant"?"chant":"music"}
@@ -2434,13 +2447,40 @@ function artistesTableau(e){if(!e)return TB_ART.map(()=>({v:"",free:false,path:n
   return out}
 /* Listes déroulantes : vos employés par poste, enrichies des noms déjà utilisés dans le planning */
 const TB_GRP=i=>i<5?"tech":i<8?"chant":["sax","trompette","piano","guitare"][i-8];
-function listesBooking(){const L={tech:[...ROSTER.tech,...ROSTER.inge],chant:[...ROSTER.chant],sax:[...ROSTER.sax],trompette:[],piano:[],guitare:[]};
-  EVS.forEach(e=>artistesTableau(e).forEach((a,i)=>{if(a.v&&!a.free)L[TB_GRP(i)].push(a.v)}));
-  Object.keys(L).forEach(k=>{const m=new Map();L[k].forEach(n=>{if(!m.has(nk(n)))m.set(nk(n),n)});L[k]=[...m.values()].sort((a,b)=>a.localeCompare(b,"fr"))});return L}
-function selectBooking(a,i,ri,L,conf){const list=L[TB_GRP(i)];const cur=a.free?"À pourvoir":a.v;
-  const opts=[["","—"],["À pourvoir","À pourvoir"],...list.map(n=>[n,n])];if(cur&&!opts.some(o=>nk(o[0])===nk(cur)))opts.push([cur,cur]);opts.push(["__autre","+ Autre nom…"]);
-  const dbl=a.v&&!a.free&&conf&&conf.some(n=>nk(n)===nk(a.v));
-  return `<td class="art ${a.free?"is-free":""} ${dbl?"conflit":""}" ${dbl?'title="Déjà booké(e) sur une autre date le même jour"':""}><select class="tbsel" data-tbi="${ri}" data-col="${i}" aria-label="${TB_ART[i]}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${nk(v)===nk(cur)?"selected":""}>${esc(l)}</option>`).join("")}</select></td>`}
+/* Listes fixes données par LFC (seuls choix proposés) ; les autres postes s’enrichissent des noms déjà utilisés */
+const TB_LISTES={tech:["Théo","Arthur","Taha","Simo","Robin","Mouloud"]};
+function listesBooking(){const L={tech:[...TB_LISTES.tech],chant:[...ROSTER.chant],sax:[...ROSTER.sax],trompette:[],piano:[],guitare:[]};
+  EVS.forEach(e=>artistesTableau(e).forEach((a,i)=>{const g=TB_GRP(i);if(a.v&&!a.free&&!TB_LISTES[g])L[g].push(a.v)}));
+  Object.keys(L).forEach(k=>{const m=new Map();L[k].forEach(n=>{if(!m.has(nk(n)))m.set(nk(n),n)});L[k]=TB_LISTES[k]?[...m.values()]:[...m.values()].sort((a,b)=>a.localeCompare(b,"fr"))});return L}
+function selectBooking(a,i,ri,L,conf){const dbl=a.v&&!a.free&&conf&&conf.some(n=>nk(n)===nk(a.v));
+  return `<td class="art ${a.free?"is-free":""} ${dbl?"conflit":""} ${a.v?"":"vide"}" data-tbi="${ri}" data-col="${i}" ${dbl?'title="Déjà booké(e) sur une autre date le même jour"':""}><button type="button" class="tbcell">${a.free?"à pourvoir":a.v?esc(a.v):"＋"}</button></td>`}
+/* Liste à cocher : on coche la personne retenue pour le poste */
+let popOuvertA=0;function fermerPop(){const x=$("tbPop");if(x)x.remove()}
+function ouvrirPop(td){fermerPop();const r=$("tbTable")._rows[+td.dataset.tbi],col=+td.dataset.col;if(!r)return;
+  const a=artistesTableau(r.ev)[col],cur=a.free?"À pourvoir":a.v,L=listesBooking()[TB_GRP(col)];
+  const memeJour=new Set();EVS.filter(e=>e!==r.ev&&!e.hidden&&e.statut!=="perdu"&&e.date&&e.date===r.date).forEach(e=>evNames(e).forEach(n=>memeJour.add(nk(n))));
+  const ici=new Set();artistesTableau(r.ev).forEach((x,k)=>{if(k!==col&&x.v&&!x.free)ici.add(nk(x.v))});
+  const noms=[...L];if(cur&&cur!=="À pourvoir"&&!noms.some(n=>nk(n)===nk(cur)))noms.unshift(cur);
+  const dt=pd(r.date);const pop=document.createElement("div");pop.id="tbPop";pop.className="tbpop";pop.setAttribute("role","dialog");
+  pop.innerHTML=`<div class="tbpop-h"><b>${TB_ART[col]}</b><span>${dt?JOURS[dt.getDay()]+" "+dShort(r.date):""} · ${esc(r.client||"")}</span><button type="button" class="tbpop-x" aria-label="Fermer">✕</button></div>
+   ${noms.length>6?`<input type="text" class="tbpop-q" placeholder="Rechercher un nom…">`:""}
+   <div class="tbpop-l">${noms.map(n=>`<label class="tbpop-i ${memeJour.has(nk(n))||ici.has(nk(n))?"pris":""}"><input type="checkbox" value="${esc(n)}" ${nk(n)===nk(cur)?"checked":""}><span>${esc(n)}</span>${ici.has(nk(n))?`<small>déjà sur cette date</small>`:memeJour.has(nk(n))?`<small>déjà booké ce jour</small>`:""}</label>`).join("")||`<div class="hint" style="padding:8px">Aucun nom pour ce poste : ajoutez-en un ci-dessous.</div>`}
+    <label class="tbpop-i free"><input type="checkbox" value="À pourvoir" ${cur==="À pourvoir"?"checked":""}><span>À pourvoir</span></label></div>
+   <div class="tbpop-f"><input type="text" class="tbpop-new" placeholder="+ Autre nom"><button type="button" class="btn sm primary tbpop-add">Ajouter</button>${cur?`<button type="button" class="btn sm ghost tbpop-clr">Vider</button>`:""}</div>`;
+  document.body.appendChild(pop);popOuvertA=Date.now();
+  const rc=td.getBoundingClientRect(),W=Math.min(280,innerWidth-16);pop.style.width=W+"px";
+  if(innerWidth<=700){pop.classList.add("sheet")}else{let left=Math.min(Math.max(8,rc.left+rc.width/2-W/2),innerWidth-W-8);let top=rc.bottom+4;const h=pop.offsetHeight;if(top+h>innerHeight-8)top=Math.max(8,rc.top-h-4);pop.style.left=left+"px";pop.style.top=top+"px"}
+  const choisir=v=>{pop.querySelectorAll('.tbpop-l input').forEach(x=>x.checked=nk(x.value)===nk(v));setTimeout(()=>{fermerPop();ecrireBooking(r,col,v)},180)};
+  pop.querySelector(".tbpop-l").addEventListener("change",e=>{const x=e.target;if(x.type!=="checkbox")return;choisir(x.checked?x.value:"")});
+  pop.querySelector(".tbpop-x").onclick=fermerPop;
+  const add=()=>{const v=pop.querySelector(".tbpop-new").value.trim();if(v)choisir(v)};pop.querySelector(".tbpop-add").onclick=add;
+  pop.querySelector(".tbpop-new").addEventListener("keydown",e=>{if(e.key==="Enter")add()});
+  const clr=pop.querySelector(".tbpop-clr");if(clr)clr.onclick=()=>choisir("");
+  const q=pop.querySelector(".tbpop-q");if(q){q.oninput=()=>{const t=nk(q.value);pop.querySelectorAll(".tbpop-i").forEach(l=>l.hidden=!!t&&!nk(l.textContent).includes(t))};if(innerWidth>700)q.focus()}}
+document.addEventListener("click",e=>{const td=e.target.closest&&e.target.closest("#tbTable td.art[data-tbi]");if(td){e.stopPropagation();ouvrirPop(td);return}
+  if($("tbPop")&&!e.target.closest("#tbPop"))fermerPop()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fermerPop()});
+document.addEventListener("scroll",e=>{if($("tbPop")&&Date.now()-popOuvertA>500&&!$("tbPop").classList.contains("sheet")&&!(e.target.closest&&e.target.closest("#tbPop")))fermerPop()},true);
 function ecrireBooking(r,col,v){let e=r.ev;
   if(!e){if(!r.devis)return;e=evMigrate(newEvent());evFromDevis(r.devis,e);EVS.push(e);r.devis.eventId=e.id}
   let path=artistesTableau(e)[col].path;
@@ -2490,10 +2530,7 @@ document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=
   if(tr&&!e.target.closest("td.art")){const r=$("tbTable")._rows[+tr.dataset.tbr];if(!r)return;
     if(r.devis){if(S.id!==r.devis.id){saveNow();S=migrate(clone(r.devis));renderAll()}showTab("devis")}else if(r.ev)openEvEditor(r.ev.id)}});
 if($("tbQ"))$("tbQ").oninput=e=>{TB.q=e.target.value;renderTableau()};
-document.addEventListener("change",e=>{const sel=e.target.closest&&e.target.closest(".tbsel");if(!sel)return;
-  const r=$("tbTable")._rows[+sel.dataset.tbi],col=+sel.dataset.col;if(!r)return;let v=sel.value;
-  if(v==="__autre"){v=(prompt(TB_ART[col]+" : nom de l’artiste")||"").trim();if(!v){renderTableau();return}}
-  ecrireBooking(r,col,v)});
+
 if($("tbXlsx"))$("tbXlsx").onclick=async()=>{if(!libsReady(["ExcelJS"]))return msg("tbMsg","La bibliothèque Excel n’est pas chargée. Actualisez la page.",1);
   const rows=filtreTableau(lignesTableau());const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet("Global LFC");
   ws.columns=[["Date",14],["Jour",11],["Client",32],["Lieu",26],["Formule",16],["Montant HT",13],["Affaire",12],["Devis",15],["Contrat",22],["Encaissé",12],["Reste",12],["Équipe",16],...TB_ART.map(a=>[a,14])].map(([header,width])=>({header,width}));
