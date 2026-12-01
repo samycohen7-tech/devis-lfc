@@ -34,6 +34,7 @@ header.top img{height:42px;width:auto;border-radius:3px;background:#fff;padding:
 .hbtn{background:transparent;border:1px solid rgba(255,255,255,.35);color:var(--navy-ink);border-radius:var(--r);padding:7px 12px;cursor:pointer;font-weight:600}
 .hbtn:hover{background:rgba(255,255,255,.1)}
 .hbtn.solid{background:#fff;color:#1B3157;border-color:#fff}
+.hbtn.refresh{border-color:#5FD39A;color:#fff}.hbtn.refresh:hover{background:rgba(95,211,154,.15)}.hbtn:disabled{opacity:.6;cursor:wait}
 .save-state{font-size:12px;opacity:.8;min-width:90px;text-align:right}
 nav.tabs{display:flex;gap:4px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:19;overflow-x:auto}
 nav.tabs button{border:0;background:none;padding:12px 16px;font-family:var(--f-display);font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
@@ -533,6 +534,7 @@ html.signer-mode main{padding-bottom:120px}
   <button class="hbtn" id="btnAt" type="button" title="Connexion à la base Airtable partagée"><span id="netDot"></span>Base partagée</button>
   <button class="hbtn" id="btnList" type="button" title="Rechercher un devis (Ctrl/⌘ + K)">Mes devis</button>
   <button class="hbtn" id="btnContrats" type="button" title="Historique des contrats">Mes contrats</button>
+  <button class="hbtn refresh" id="btnRefresh" type="button" title="Recharger les données et la dernière version de l’outil (remplace F5)">⟳ Actualiser</button>
   <button class="hbtn" id="btnDup" type="button">Dupliquer</button>
   <button class="hbtn solid" id="btnNew" type="button">+ Nouveau devis</button>
 </header>
@@ -1974,6 +1976,7 @@ function openAtDlg(msg){const t=atToken();document.getElementById("atTok").value
 document.getElementById("btnAt").onclick=()=>openAtDlg();
 /* Ouverture : copie de l’appareil affichée tout de suite, puis connexion à Airtable (sauf page de signature client) */
 (async()=>{if(/^#s=/.test(location.hash))return;
+  if(/[?&]v=/.test(location.search))try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   try{const ls=await localStore.list();if(ls.length)LIST=ls}catch(e){}
   try{EVS=(await localStore.listEv()).map(evMigrate)}catch(e){EVS=[]}evReady=true;
   try{const c=await localStore.getCat();if(c&&c.formules)catalogue=c}catch(e){}
@@ -1983,8 +1986,20 @@ document.getElementById("btnAt").onclick=()=>openAtDlg();
   setSave("Connexion…");
   try{await connectAirtable(tok,null)}
   catch(e){setSave("Clé Airtable refusée");openAtDlg("Votre clé Airtable a été refusée ("+(e.message||"erreur")+"). Collez une nouvelle clé.")}
+  /* après « Actualiser » : on rouvre le devis et la page où l’on était */
+  const ro=lsGet("lfc_reopen");try{localStorage.removeItem("lfc_reopen")}catch(e){}
+  if(ro){const d=LIST.find(x=>x.id===ro.id);if(d){S=migrate(clone(d));renderAll();const t=localStorage.getItem("lfc_tab");if(t==="contrat"||t==="crm")showTab(t)}
+    if(ro.contrats)setTimeout(()=>{const b=document.getElementById("btnContrats");if(b)b.click()},0);setSave("Actualisé ✓")}
   if(!clientLabel(S)&&!LIST.find(x=>x.id===S.id)){S=newDevis();renderAll()}
 })();
+/* « Actualiser » : enregistre, puis recharge la dernière version de l’outil et des données (remplace F5 / Ctrl+F5) */
+async function actualiser(){document.querySelectorAll(".js-refresh,#btnRefresh").forEach(b=>{b.disabled=true;b.textContent="⟳ Actualisation…"});
+  saveNow();const t0=Date.now();
+  while((saving||saveTimer||(typeof evTimers==="object"&&Object.keys(evTimers).length))&&Date.now()-t0<6000)await new Promise(r=>setTimeout(r,150));
+  const m=document.getElementById("lfcModal");
+  try{localStorage.setItem("lfc_reopen",JSON.stringify({id:S.id,contrats:!!(m&&!m.hidden&&m.querySelector(".cfpage"))}))}catch(e){}
+  location.replace(location.pathname+"?v="+Date.now())}
+document.addEventListener("click",e=>{if(e.target.closest("#btnRefresh,.js-refresh"))actualiser()});
 /* Retour du réseau : on envoie les modifications en attente */
 window.addEventListener("online",async()=>{if(store&&store.flush){const n=await store.flush();if(n)setSave("Synchronisé ✓")}netState()});
 window.addEventListener("offline",()=>netState(false));
@@ -2329,7 +2344,7 @@ function tousLesContrats(){const m=new Map();LIST.forEach(d=>m.set(d.id,d));if(S
     if(x&&y)return x<y?-1:x>y?1:0;if(x||y)return x?-1:1;return (b.updatedAt||0)-(a.updatedAt||0)})}
 function openContrats(){
   modal(`<div class="cfpage">
-   <div class="row cfhead"><button class="btn sm" type="button" data-sig="close">← Retour</button><h2 style="margin:0">Mes contrats</h2><span class="hint">classés par date d’événement</span></div>
+   <div class="row cfhead"><button class="btn sm" type="button" data-sig="close">← Retour</button><h2 style="margin:0">Mes contrats</h2><span class="hint">classés par date d’événement</span><button class="btn sm js-refresh" type="button">⟳ Actualiser</button></div>
    <input type="text" id="cfQ" placeholder="Rechercher un client, un lieu, un numéro…" value="${esc(CF_Q)}">
    <div class="seg cfseg" id="cfSeg" role="group" aria-label="Filtrer"></div>
    <div class="msg err" id="cfErr" hidden></div>
