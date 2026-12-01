@@ -609,8 +609,8 @@ body.tab-global main{max-width:none;padding-inline:8px}
 <nav class="tabs" role="tablist">
   <button role="tab" id="tabDevis" aria-selected="true" type="button">1 · Devis</button>
   <button role="tab" id="tabContrat" aria-selected="false" type="button">2 · Contrat</button>
-  <button role="tab" id="tabCrm" aria-selected="false" type="button">3 · CRM &amp; planning</button>
-  <button role="tab" id="tabTab" aria-selected="false" type="button">4 · Global</button>
+  <button role="tab" id="tabCrm" aria-selected="false" type="button" hidden>CRM &amp; planning</button>
+  <button role="tab" id="tabTab" aria-selected="false" type="button">3 · Global</button>
   <span class="meta num" id="metaRef"></span>
 </nav>
 
@@ -1116,7 +1116,7 @@ document.addEventListener("click",async e=>{
 });
 
 /* ============ Onglets / tiroir ============ */
-function showTab(t){[["devis","Devis"],["contrat","Contrat"],["crm","Crm"],["tableau","Tab"]].forEach(([k,n])=>{document.getElementById("p"+n).hidden=k!==t;document.getElementById("tab"+n).setAttribute("aria-selected",k===t)});
+function showTab(t){if(t==="crm")t="tableau";[["devis","Devis"],["contrat","Contrat"],["crm","Crm"],["tableau","Tab"]].forEach(([k,n])=>{document.getElementById("p"+n).hidden=k!==t;document.getElementById("tab"+n).setAttribute("aria-selected",k===t)});
   if(t==="contrat")renderContrat();if(t==="crm")renderCrm();document.body.classList.toggle("tab-global",t==="tableau");if(t==="tableau"&&window.renderTableau)renderTableau();try{localStorage.setItem("lfc_tab",t)}catch(e){};window.scrollTo(0,0)}
 document.getElementById("tabDevis").onclick=()=>showTab("devis");
 document.getElementById("tabContrat").onclick=()=>showTab("contrat");
@@ -1695,7 +1695,7 @@ function syncEventToDevis(e){const d=devisById(e.devisId);if(!d)return;const st=
 
 /* --- suivi de l'affaire (dans le récapitulatif du devis) --- */
 function affaireBox(){const st=devisStatut(S);const e=evReady?evForDevis(S):null;
-  return `<div class="aff"><div class="row" style="justify-content:space-between"><h3>Suivi de l’affaire</h3>${e?`<button type="button" class="btn sm ghost" data-crm="openEv" data-id="${e.id}">Voir au planning →</button>`:""}</div>
+  return `<div class="aff"><div class="row" style="justify-content:space-between"><h3>Suivi de l’affaire</h3>${e?`<button type="button" class="btn sm ghost" data-crm="openEv" data-id="${e.id}">Voir la fiche de la date →</button>`:""}</div>
    <div class="seg st4" role="group" aria-label="Statut de l’affaire">${Object.entries(DV_ST).map(([v,l])=>`<button type="button" data-act="dstat" data-v="${v}" aria-pressed="${st===v}">${l}</button>`).join("")}</div>
    ${st==="perdu"?`<div class="f" style="margin-top:8px"><label for="motifP">Motif de perte</label><input id="motifP" type="text" data-k="motifPerte" placeholder="Prix, date déjà prise, autre prestataire…" value="${esc(S.motifPerte||"")}"></div>`:""}
    ${(st==="option"||st==="confirme")?`<div class="hint" style="margin-top:6px">${S.client.date?"Date inscrite au planning de l’équipe.":"Renseignez la date de la soirée : elle apparaîtra au planning."}</div>`:`<div class="hint" style="margin-top:6px">Passez en « Option » ou « Confirmé » pour inscrire la date au planning.</div>`}</div>`}
@@ -1836,7 +1836,7 @@ function recapPdf(){if(!libsReady(["jspdf"]))return crmMsg("La bibliothèque PDF
 
 /* Fiche date */
 function openEvEditor(id){fillDatalists();EV_OPEN=id;document.getElementById("evDrawer").hidden=false;renderEvEditor()}
-function closeEv(){EV_OPEN=null;document.getElementById("evDrawer").hidden=true;renderCrm()}
+function closeEv(){EV_OPEN=null;document.getElementById("evDrawer").hidden=true;renderCrm();if(window.renderTableau&&!document.getElementById("pTab").hidden)renderTableau()}
 function renderEvEditorKeep(){const a=document.activeElement;const id=a&&a.id,pos=a&&a.selectionStart;renderEvEditor();if(id){const n=document.getElementById(id);if(n){n.focus();try{if(pos!=null)n.setSelectionRange(pos,pos)}catch(e){}}}}
 function renderEvEditor(){const e=EVS.find(x=>x.id===EV_OPEN);const p=document.getElementById("evPanel");if(!e){closeEv();return}
   const al=evAlerts(e,conflicts());const dv=devisById(e.devisId);
@@ -1896,8 +1896,8 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-cr
     case "kAff":crmView="affaires";return renderCrmBody();
     case "fst":CFL.statut=b.dataset.v;return renderCrmBody();
     case "alerte":CFL.alerte=b.dataset.v;if(CFL.alerte)Object.assign(CFL,{statut:"tous",periode:"avenir"});else CFL.statut="actifs";return renderCrmBody();
-    case "newEv":{const n=newEvent({statut:"option"});EVS.push(n);evTouch(n);showTab("crm");return openEvEditor(n.id)}
-    case "openEv":if(!crmVisible())showTab("crm");return openEvEditor(b.dataset.id);
+    case "newEv":{const n=newEvent({statut:"option"});EVS.push(n);evTouch(n);return openEvEditor(n.id)}
+    case "openEv":return openEvEditor(b.dataset.id);
     case "closeEv":return closeEv();
     case "evst":if(!e)return;e.statut=b.dataset.v;if(e.statut==="confirme")staffFromDevis(devisById(e.devisId),e);evTouch(e);syncEventToDevis(e);return renderEvEditorKeep();
     case "evHide":if(!e)return;e.hidden=!e.hidden;evTouch(e);return renderEvEditor();
