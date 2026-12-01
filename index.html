@@ -512,13 +512,17 @@ html.signer-mode main{padding-bottom:120px}
 .tb td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
 .tb td:last-child{border-right:0}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);width:118px;min-width:118px;max-width:118px}.tb th:first-child{z-index:3;background:var(--navy)}
-.tb tbody tr[data-tbr] td:nth-child(2),.tb th:nth-child(2){position:sticky;left:118px;z-index:1;background:var(--surface);min-width:170px;box-shadow:2px 0 0 var(--line)}.tb th:nth-child(2){z-index:3;background:var(--navy)}
-.tb tbody tr[data-tbr]:nth-child(even) td:nth-child(2){background:var(--surface-2)}.tb tbody tr[data-tbr]:hover td:nth-child(2),.tb tbody tr[data-tbr]:hover td:first-child{background:#FFF7DA}
+.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2){position:sticky;left:118px;z-index:1;background:var(--surface);width:190px;min-width:190px;max-width:190px}
+.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:sticky;left:308px;z-index:1;background:var(--surface);width:170px;min-width:170px;max-width:170px;box-shadow:3px 0 0 var(--line)}
+.tb thead tr:first-child th:nth-child(2),.tb thead tr:first-child th:nth-child(3){z-index:3;background:var(--navy)}
+.tb tbody tr[data-tbr]:nth-child(even) td:nth-child(2),.tb tbody tr[data-tbr]:nth-child(even) td:nth-child(3){background:var(--surface-2)}
+.tb tbody tr[data-tbr]:hover td:nth-child(-n+3){background:#FFF7DA}
 .tb .tb-mois td{position:static;max-width:none;width:auto}.tb .tb-mois td span{position:sticky;left:10px;display:inline-block}
-.tb tfoot td:first-child{max-width:none;width:auto}
-@media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb th:nth-child(2){position:static;box-shadow:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
+.tb tfoot td:first-child{max-width:none;width:auto;box-shadow:3px 0 0 var(--line)}
+body.tab-global main{max-width:none;padding-inline:8px}
+@media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:static;box-shadow:none;max-width:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
 .tb thead tr:first-child th{height:36px}
-.tb .tb-fil th{top:36px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:first-child,.tb .tb-fil th:nth-child(2){background:#E9EDF4}
+.tb .tb-fil th{top:36px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:nth-child(-n+3){background:#E9EDF4;z-index:3}
 .tb .tb-fil input{width:100%;min-width:60px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
 .tb .tb-fil input.on{border-color:var(--bordeaux);background:#FFF7DA;font-weight:700}
 .tb th.tri{cursor:pointer;user-select:none}.tb th.tri i{font-style:normal;opacity:.45;margin-left:5px;font-size:10px}.tb th.tri.actif i{opacity:1;color:#FFD86B}.tb th.tri:hover i{opacity:1}
@@ -1096,7 +1100,7 @@ document.addEventListener("click",async e=>{
 
 /* ============ Onglets / tiroir ============ */
 function showTab(t){[["devis","Devis"],["contrat","Contrat"],["crm","Crm"],["tableau","Tab"]].forEach(([k,n])=>{document.getElementById("p"+n).hidden=k!==t;document.getElementById("tab"+n).setAttribute("aria-selected",k===t)});
-  if(t==="contrat")renderContrat();if(t==="crm")renderCrm();if(t==="tableau"&&window.renderTableau)renderTableau();try{localStorage.setItem("lfc_tab",t)}catch(e){};window.scrollTo(0,0)}
+  if(t==="contrat")renderContrat();if(t==="crm")renderCrm();document.body.classList.toggle("tab-global",t==="tableau");if(t==="tableau"&&window.renderTableau)renderTableau();try{localStorage.setItem("lfc_tab",t)}catch(e){};window.scrollTo(0,0)}
 document.getElementById("tabDevis").onclick=()=>showTab("devis");
 document.getElementById("tabContrat").onclick=()=>showTab("contrat");
 document.getElementById("tabCrm").onclick=()=>showTab("crm");
@@ -2565,7 +2569,7 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;const L=lign
         <td class="${r.equipe&&r.equipe!=="complète"?"due":""}">${esc(r.equipe||"—")}</td>
         ${(r.ev||r.devis)?artistesTableau(r.ev).map((a,c)=>selectBooking(a,c,i,LB,r.ev&&conf.get(r.ev.id))).join(""):TB_ART.map(()=>"<td class=art></td>").join("")}</tr>`}).join("")
      :`<tr><td colspan="${11+TB_ART.length}" class="hint" style="padding:16px">Aucune date pour ce filtre.</td></tr>`)+
-    `</tbody><tfoot><tr><td colspan="2">${rows.length} date${rows.length>1?"s":""}</td><td colspan="2"></td><td class="r num">${fmtE(tot.ht)}</td><td colspan="3"></td><td class="r num">${fmtE(tot.paye)}</td><td class="r num">${fmtE(tot.reste)}</td><td></td>${TB_ART.map(()=>"<td></td>").join("")}</tr></tfoot>`;
+    `</tbody><tfoot><tr><td colspan="3">${rows.length} date${rows.length>1?"s":""}</td><td></td><td class="r num">${fmtE(tot.ht)}</td><td colspan="3"></td><td class="r num">${fmtE(tot.paye)}</td><td class="r num">${fmtE(tot.reste)}</td><td></td>${TB_ART.map(()=>"<td></td>").join("")}</tr></tfoot>`;
   tb._rows=rows};
 document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=e.target.closest("[data-tbs]"),tr=e.target.closest("[data-tbr]");
   if(p){TB.per=p.dataset.tbp;renderTableau()}if(st){TB.st=st.dataset.tbs;renderTableau()}
