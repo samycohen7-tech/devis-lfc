@@ -565,6 +565,7 @@ body.tab-global main{max-width:none;padding-inline:8px}
 .tbcom{min-height:24px;padding:3px 5px;border-radius:4px;border:1px solid transparent;outline:none;cursor:text;font-size:12px;line-height:1.35;white-space:pre-wrap;word-break:break-word}
 .tbcom:hover{border-color:var(--line);background:#fff}.tbcom:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 2px rgba(31,78,140,.15)}
 .tbcom:empty::before{content:attr(data-ph);color:var(--line)}
+.tbpop-del{color:#B3261E;border-color:#E8B4B0;width:100%;justify-content:center}.tbpop-del:hover{background:#FBE3E3}.tbpop-rest{width:100%;justify-content:center}
 .tbst{border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:3px;font:inherit}.tbst i{font-style:normal;font-size:10px;color:var(--muted)}.tbst:hover .tpill{outline:2px solid var(--line)}
 .tbpdf.up{color:var(--navy);border-style:dashed}.tbpdf.ok{color:#1F7A4D;border-color:#9BD3B4;background:#E3F4EA}
 .tbpdf{margin-left:6px;border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:1px 6px;font:inherit;font-size:11px;font-weight:700;color:var(--bordeaux);cursor:pointer}.tbpdf:hover{background:#F6E8EC;border-color:var(--bordeaux)}
@@ -2541,10 +2542,16 @@ document.addEventListener("keydown",e=>{if(e.target.dataset&&e.target.dataset.tb
 function ouvrirPopStatut(btn){fermerPop();const r=$("tbTable")._rows[+btn.dataset.tbst];if(!r)return;
   const pop=document.createElement("div");pop.id="tbPop";pop.className="tbpop";pop.style.width="220px";const dt=pd(r.date);
   pop.innerHTML=`<div class="tbpop-h"><b>Statut</b><span>${dt?JOURS[dt.getDay()]+" "+dShort(r.date):""} · ${esc(r.client||"")}</span><button type="button" class="tbpop-x" aria-label="Fermer">✕</button></div>
-   <div class="tbpop-l">${Object.entries(TB_ST).map(([k,l])=>`<label class="tbpop-i"><input type="checkbox" value="${k}" ${r.st===k?"checked":""}><span class="tpill t-${k}">${l}</span></label>`).join("")}</div>`;
+   <div class="tbpop-l">${Object.entries(TB_ST).map(([k,l])=>`<label class="tbpop-i"><input type="checkbox" value="${k}" ${r.st===k?"checked":""}><span class="tpill t-${k}">${l}</span></label>`).join("")}</div>
+   <div class="tbpop-f">${r.suppr?`<button type="button" class="btn sm primary tbpop-rest">↩ Restaurer la ligne</button>`:`<button type="button" class="btn sm tbpop-del">🗑 Supprimer la ligne</button>`}</div>`;
   document.body.appendChild(pop);popOuvertA=Date.now();
   if(innerWidth<=700)pop.classList.add("sheet");else{const rc=btn.getBoundingClientRect();let top=rc.bottom+4;if(top+pop.offsetHeight>innerHeight-8)top=Math.max(8,rc.top-pop.offsetHeight-4);pop.style.left=Math.min(rc.left,innerWidth-228)+"px";pop.style.top=top+"px"}
   pop.querySelector(".tbpop-x").onclick=fermerPop;
+  const masquer=async val=>{if(r.devis){const x=r.devis.id===S.id?S:r.devis;x.hidden=val;if(x===S)touch();else await saveDevisObj(x)}
+    const ev=r.ev||(r.devis&&evForDevis(r.devis));if(ev){ev.hidden=val;evTouch(ev)}
+    fermerPop();renderTableau();try{renderContrats()}catch(err){}msg("tbMsg",val?"Ligne supprimée · retrouvez-la dans le filtre « 🗑 Supprimées » pour la restaurer.":"Ligne restaurée ✓")};
+  const del=pop.querySelector(".tbpop-del");if(del)del.onclick=()=>{if(confirm(`Supprimer la ligne « ${r.client||"sans nom"} »${r.date?" du "+dShort(r.date):""} ?\n\nElle disparaîtra du tableau. Vous pourrez la restaurer depuis le filtre « 🗑 Supprimées ».`))masquer(true)};
+  const rest=pop.querySelector(".tbpop-rest");if(rest)rest.onclick=()=>masquer(false);
   pop.querySelector(".tbpop-l").addEventListener("change",async e=>{const v=e.target.value;pop.querySelectorAll("input").forEach(x=>x.checked=x.value===v);
     setTimeout(fermerPop,150);if(v===r.st)return;
     if(r.devis){await setDevisStatut(r.devis.id===S.id?S:r.devis,v)}
@@ -2584,20 +2591,21 @@ function ecrireBooking(r,col,v){let e=r.ev;
   const [g,k]=path.split(".");if(g==="houpa")e.houpa=v;else e[g][+k]=v;
   evTouch(e);renderTableau();try{renderCrmSafe()}catch(err){}}
 function lignesTableau(){const out=[],vus=new Set();
-  EVS.filter(e=>!e.hidden).forEach(e=>{const d=devisById(e.devisId);if(d){if(d.hidden)return;vus.add(d.id)}
+  EVS.forEach(e=>{const d=devisById(e.devisId);if(d)vus.add(d.id);const suppr=!!(e.hidden||(d&&d.hidden));
     const st=d?devisStatut(d):({confirme:"confirme",option:"option",perdu:"perdu",qualifier:"en_cours"}[e.statut]||"en_cours");
     const si=staffInfo(e);
     out.push({date:(d&&d.client.date)||e.date||"",client:(d&&clientLabel(d))||e.client||"",lieu:(d&&d.client.lieu)||e.lieu||"",formule:d?calc(d).f.nom:(e.formule||""),
       ht:ttcOf(e),paye:paidOf(e),reste:resteOf(e),st,devis:d,ev:e,contrat:d&&aUnContrat(d)?etatContrat(d):e.contratSigne?{k:"signe",t:`PDF signé joint le ${nowTxt(e.contratSigne.at)}`}:null,
-      equipe:st==="confirme"?(si.incomplet?(si.libres?si.libres+" à pourvoir":"à compléter"):"complète"):"",com:e.commentaires||(d&&d.commentaire)||""})});
-  LIST.concat(S&&!LIST.some(x=>x.id===S.id)?[S]:[]).forEach(d0=>{const d=d0.id===S.id?S:d0;if(d.hidden||vus.has(d.id)||evForDevis(d))return;
+      equipe:st==="confirme"?(si.incomplet?(si.libres?si.libres+" à pourvoir":"à compléter"):"complète"):"",com:e.commentaires||(d&&d.commentaire)||"",suppr})});
+  LIST.concat(S&&!LIST.some(x=>x.id===S.id)?[S]:[]).forEach(d0=>{const d=d0.id===S.id?S:d0;if(vus.has(d.id)||evForDevis(d))return;
     if(!clientLabel(d)&&!d.client.date)return;const k=calc(d);
     out.push({date:d.client.date||"",client:clientLabel(d),lieu:d.client.lieu||"",formule:k.f.nom,ht:k.ht,paye:0,reste:null,st:devisStatut(d),devis:d,ev:null,
-      contrat:aUnContrat(d)?etatContrat(d):null,equipe:"",com:d.commentaire||""})});
+      contrat:aUnContrat(d)?etatContrat(d):null,equipe:"",com:d.commentaire||"",suppr:!!d.hidden})});
   return out.sort((a,b)=>a.date&&b.date?(a.date<b.date?-1:a.date>b.date?1:0):a.date?-1:b.date?1:0)}
 function filtreTableau(L){const t0=todayIso(),q=TB.q.trim().toLowerCase();
   const rows=L.filter(r=>(TB.per==="tout"||(TB.per==="avenir"?(!r.date||r.date>=t0):(r.date&&r.date<t0)))
-    &&(TB.st==="tous"||(TB.st==="actifs"?r.st!=="perdu":r.st===TB.st))
+    &&(TB.st==="supprimees"?r.suppr:!r.suppr)
+    &&(TB.st==="tous"||TB.st==="supprimees"||(TB.st==="actifs"?r.st!=="perdu":r.st===TB.st))
     &&(!q||[r.client,r.lieu,r.formule,r.devis&&r.devis.numero].join(" ").toLowerCase().includes(q))
     &&(!TB.art||artistesTableau(r.ev).some(a=>a.v&&!a.free&&nk(a.v)===nk(TB.art)))
     &&(TB.ctr==="tous"||(TB.ctr==="aucun"?!r.contrat:r.contrat&&(TB.ctr==="nonsigne"?["envoye","brouillon"].includes(r.contrat.k):r.contrat.k===TB.ctr)))
@@ -2622,7 +2630,7 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;hauteurEntet
   const nbF=[TB.art,TB.ctr!=="tous",TB.eq!=="tous",TB.q.trim(),...Object.values(TB.f).map(v=>v.trim())].filter(Boolean).length;$("tbReset").hidden=!nbF&&TB.sort.k==="date"&&TB.sort.dir===1&&TB.per==="avenir"&&TB.st==="actifs";
   $("tbTri").textContent=TB.sort.k==="date"&&TB.sort.dir===1?"":"Trié par "+($("tbTable").querySelector(`[data-tbsort="${TB.sort.k}"]`)?.firstChild?.textContent||TB.sort.k)+(TB.sort.dir>0?" (croissant)":" (décroissant)");
   $("tbPer").innerHTML=[["avenir","À venir"],["passe","Passées"],["tout","Toutes"]].map(([k,l])=>`<button type="button" data-tbp="${k}" aria-pressed="${TB.per===k}">${l}</button>`).join("");
-  $("tbSt").innerHTML=[["actifs","Toutes affaires"],["confirme","Confirmé"],["option","Option"],["en_cours","En cours"],["perdu","Perdu"]].map(([k,l])=>`<button type="button" data-tbs="${k}" aria-pressed="${TB.st===k}">${l}</button>`).join("");
+  $("tbSt").innerHTML=[["actifs","Toutes affaires"],["confirme","Confirmé"],["option","Option"],["en_cours","En cours"],["perdu","Perdu"],["supprimees","🗑 Supprimées"]].map(([k,l])=>`<button type="button" data-tbs="${k}" aria-pressed="${TB.st===k}">${l}</button>`).join("");
   const tot=rows.reduce((a,r)=>(a.ht+=+r.ht||0,a.paye+=+r.paye||0,a.reste+=+r.reste||0,a),{ht:0,paye:0,reste:0});
   let mois="";const t0=todayIso();const LB=listesBooking(),conf=conflicts();
   const th=(k,l,cls="")=>`<th class="tri ${cls} ${TB.sort.k===k?"actif":""}" data-tbsort="${k}" title="Trier par ${esc(l)}">${l}<i>${TB.sort.k===k?(TB.sort.dir>0?"▲":"▼"):"⇅"}</i><span class="rz" data-rz="${k}" title="Glisser pour ajuster la largeur · double-clic : taille d’origine"></span></th>`;
