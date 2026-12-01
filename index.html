@@ -507,7 +507,7 @@ html.signer-mode main{padding-bottom:120px}
 .tb-bar input{flex:1 1 220px;max-width:340px}
 .tb-wrap{overflow:auto;max-height:calc(100vh - 190px);border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
 .tb{border-collapse:separate;border-spacing:0;width:100%;min-width:2900px;font-size:13px}
-.tb td.num,.tb td.r{white-space:nowrap}.tb td:nth-child(11){white-space:nowrap}
+.tb td.num,.tb td.r{white-space:nowrap}.tb td:nth-child(11),.tb td:nth-child(4),.tb td:nth-child(6){white-space:nowrap}
 .tb th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;text-align:left;font-weight:700;padding:8px 10px;white-space:nowrap;font-size:12px;letter-spacing:.03em}
 .tb td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
 .tb td:last-child{border-right:0}
@@ -517,6 +517,8 @@ html.signer-mode main{padding-bottom:120px}
 .tb .tb-mois td{position:static;max-width:none;width:auto}.tb .tb-mois td span{position:sticky;left:10px;display:inline-block}
 .tb tfoot td:first-child{max-width:none;width:auto}
 @media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb th:nth-child(2){position:static;box-shadow:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
+.tb th.tri{cursor:pointer;user-select:none}.tb th.tri i{font-style:normal;opacity:.45;margin-left:5px;font-size:10px}.tb th.tri.actif i{opacity:1;color:#FFD86B}.tb th.tri:hover i{opacity:1}
+.tb-filtres{font-size:13px;color:var(--muted)}.tb-filtres label{display:flex;align-items:center;gap:6px;font-weight:600}.tb-filtres select{padding:5px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font:inherit;color:var(--ink)}
 .tb th.art{text-align:center;font-size:11px}.tb th.g-tech{background:#24406E}.tb th.g-chant{background:#5A1828}.tb th.g-music{background:#2C5545}
 .tb td.art{text-align:center;white-space:nowrap;min-width:112px;padding:3px 4px}
 .tbcell{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:5px 4px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -637,6 +639,13 @@ html.signer-mode main{padding-bottom:120px}
     <input type="text" id="tbQ" placeholder="Rechercher un client, un lieu, un n°…">
     <span style="margin-left:auto"></span>
     <button class="btn sm" type="button" id="tbXlsx">Exporter Excel</button>
+  </div>
+  <div class="tb-bar tb-filtres">
+    <label>Artiste <select id="tbArt"></select></label>
+    <label>Contrat <select id="tbCtr"><option value="tous">Tous</option><option value="signe">Signé</option><option value="attente">En attente de signature</option><option value="nonsigne">Non signé</option><option value="aucun">Sans contrat</option></select></label>
+    <label>Équipe <select id="tbEq"><option value="tous">Toutes</option><option value="incomplete">À compléter</option><option value="complete">Complète</option></select></label>
+    <button class="btn sm ghost" type="button" id="tbReset">Réinitialiser</button>
+    <span class="hint" id="tbTri"></span>
   </div>
   <div class="msg" id="tbMsg"></div>
   <div class="tb-wrap"><table class="tb" id="tbTable"></table></div>
@@ -2432,7 +2441,7 @@ if($("btnContrats"))$("btnContrats").onclick=openContrats;
 /* =====================================================================
    Onglet « Global » : une ligne par date, planning + devis + contrat réunis, dans l’ordre des dates
    ===================================================================== */
-const TB={per:"avenir",st:"actifs",q:""};
+const TB={per:"avenir",st:"actifs",q:"",art:"",ctr:"tous",eq:"tous",sort:{k:"date",dir:1}};
 const TB_ST={confirme:"Confirmé",option:"Option",en_cours:"En cours",perdu:"Perdu"};
 /* Booking : Technicien 1-5, Chant 1-3, puis les instruments retrouvés par rôle (ou par la liste des artistes) */
 const TB_ART=[...[1,2,3,4,5].map(i=>"Technicien "+i),...[1,2,3].map(i=>"Chant "+i),"Saxophone","Trompette","Pianiste","Guitariste"];
@@ -2501,17 +2510,37 @@ function lignesTableau(){const out=[],vus=new Set();
       contrat:aUnContrat(d)?etatContrat(d):null,equipe:""})});
   return out.sort((a,b)=>a.date&&b.date?(a.date<b.date?-1:a.date>b.date?1:0):a.date?-1:b.date?1:0)}
 function filtreTableau(L){const t0=todayIso(),q=TB.q.trim().toLowerCase();
-  return L.filter(r=>(TB.per==="tout"||(TB.per==="avenir"?(!r.date||r.date>=t0):(r.date&&r.date<t0)))
+  const rows=L.filter(r=>(TB.per==="tout"||(TB.per==="avenir"?(!r.date||r.date>=t0):(r.date&&r.date<t0)))
     &&(TB.st==="tous"||(TB.st==="actifs"?r.st!=="perdu":r.st===TB.st))
-    &&(!q||[r.client,r.lieu,r.formule,r.devis&&r.devis.numero].join(" ").toLowerCase().includes(q)))}
+    &&(!q||[r.client,r.lieu,r.formule,r.devis&&r.devis.numero].join(" ").toLowerCase().includes(q))
+    &&(!TB.art||artistesTableau(r.ev).some(a=>a.v&&!a.free&&nk(a.v)===nk(TB.art)))
+    &&(TB.ctr==="tous"||(TB.ctr==="aucun"?!r.contrat:r.contrat&&(TB.ctr==="nonsigne"?["envoye","brouillon"].includes(r.contrat.k):r.contrat.k===TB.ctr)))
+    &&(TB.eq==="tous"||(TB.eq==="complete"?r.equipe==="complète":!!r.equipe&&r.equipe!=="complète")));
+  return trierTableau(rows)}
+/* Tri par colonne (clic sur l’en-tête) ; les cases vides restent toujours en bas */
+const TB_COLS=["date","client","lieu","formule","ht","st","devis","contrat","paye","reste","equipe",...TB_ART.map((a,i)=>"art"+i)];
+const TB_ORDRE_ST={confirme:0,option:1,en_cours:2,perdu:3},TB_ORDRE_CTR={signe:0,attente:1,envoye:2,brouillon:3};
+function valTri(r,k){if(k.startsWith("art")){const a=artistesTableau(r.ev)[+k.slice(3)];return a.free?"~à pourvoir":a.v}
+  switch(k){case "devis":return r.devis?r.devis.numero:"";case "st":return TB_ORDRE_ST[r.st];case "contrat":return r.contrat?TB_ORDRE_CTR[r.contrat.k]:"";
+    case "ht":case "paye":return r[k]?+r[k]:"";case "reste":return r.reste!=null&&r.ht?+r.reste:"";default:return r[k]||""}}
+function trierTableau(rows){const {k,dir}=TB.sort;return rows.map((r,i)=>[r,valTri(r,k),i]).sort((x,y)=>{const a=x[1],b=y[1];
+    if(a===""||a==null)return b===""||b==null?x[2]-y[2]:1;if(b===""||b==null)return -1;
+    const c=typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b),"fr",{numeric:true,sensitivity:"base"});return c?c*dir:x[2]-y[2]}).map(x=>x[0])}
 window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;const L=lignesTableau(),rows=filtreTableau(L);
+  const tous=new Map();L.forEach(r=>artistesTableau(r.ev).forEach(a=>{if(a.v&&!a.free&&!tous.has(nk(a.v)))tous.set(nk(a.v),a.v)}));
+  $("tbArt").innerHTML=`<option value="">Tous</option>`+[...tous.values()].sort((a,b)=>a.localeCompare(b,"fr")).map(n=>`<option ${nk(n)===nk(TB.art)?"selected":""}>${esc(n)}</option>`).join("");
+  $("tbCtr").value=TB.ctr;$("tbEq").value=TB.eq;
+  const nbF=[TB.art,TB.ctr!=="tous",TB.eq!=="tous",TB.q.trim()].filter(Boolean).length;$("tbReset").hidden=!nbF&&TB.sort.k==="date"&&TB.sort.dir===1&&TB.per==="avenir"&&TB.st==="actifs";
+  $("tbTri").textContent=TB.sort.k==="date"&&TB.sort.dir===1?"":"Trié par "+($("tbTable").querySelector(`[data-tbsort="${TB.sort.k}"]`)?.firstChild?.textContent||TB.sort.k)+(TB.sort.dir>0?" (croissant)":" (décroissant)");
   $("tbPer").innerHTML=[["avenir","À venir"],["passe","Passées"],["tout","Toutes"]].map(([k,l])=>`<button type="button" data-tbp="${k}" aria-pressed="${TB.per===k}">${l}</button>`).join("");
   $("tbSt").innerHTML=[["actifs","Toutes affaires"],["confirme","Confirmé"],["option","Option"],["en_cours","En cours"],["perdu","Perdu"]].map(([k,l])=>`<button type="button" data-tbs="${k}" aria-pressed="${TB.st===k}">${l}</button>`).join("");
   const tot=rows.reduce((a,r)=>(a.ht+=+r.ht||0,a.paye+=+r.paye||0,a.reste+=+r.reste||0,a),{ht:0,paye:0,reste:0});
   let mois="";const t0=todayIso();const LB=listesBooking(),conf=conflicts();
-  tb.innerHTML=`<thead><tr><th>Date</th><th>Client</th><th>Lieu</th><th>Formule</th><th class="r">Montant HT</th><th>Affaire</th><th>Devis</th><th>Contrat</th><th class="r">Encaissé</th><th class="r">Reste</th><th>Équipe</th>${TB_ART.map((a,i)=>`<th class="art ${i<5?"g-tech":i<8?"g-chant":"g-music"}">${a}</th>`).join("")}</tr></thead><tbody>`+
+  const th=(k,l,cls="")=>`<th class="tri ${cls} ${TB.sort.k===k?"actif":""}" data-tbsort="${k}" title="Trier par ${esc(l)}">${l}<i>${TB.sort.k===k?(TB.sort.dir>0?"▲":"▼"):"⇅"}</i></th>`;
+  const parDate=TB.sort.k==="date";
+  tb.innerHTML=`<thead><tr>${th("date","Date")}${th("client","Client")}${th("lieu","Lieu")}${th("formule","Formule")}${th("ht","Montant HT","r")}${th("st","Affaire")}${th("devis","Devis")}${th("contrat","Contrat")}${th("paye","Encaissé","r")}${th("reste","Reste","r")}${th("equipe","Équipe")}${TB_ART.map((a,i)=>th("art"+i,a,"art "+(i<5?"g-tech":i<8?"g-chant":"g-music"))).join("")}</tr></thead><tbody>`+
     (rows.length?rows.map((r,i)=>{const dt=pd(r.date);const m=dt?cap(MOIS[dt.getMonth()])+" "+dt.getFullYear():"Date à définir";
-      const g=m!==mois?(mois=m,`<tr class="tb-mois"><td colspan="${11+TB_ART.length}"><span>${m}</span></td></tr>`):"";
+      const g=parDate&&m!==mois?(mois=m,`<tr class="tb-mois"><td colspan="${11+TB_ART.length}"><span>${m}</span></td></tr>`):"";
       return g+`<tr class="${r.date&&r.date<t0?"passe":""}" data-tbr="${i}">
         <td class="nowrap">${dt?`<b>${JOURS[dt.getDay()].slice(0,3)}.</b> ${dShort(r.date)}`:"—"}</td>
         <td><b>${esc(r.client||"Client à renseigner")}</b></td><td>${esc(r.lieu||"—")}</td><td>${esc(r.formule||"—")}</td>
@@ -2530,6 +2559,10 @@ document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=
   if(tr&&!e.target.closest("td.art")){const r=$("tbTable")._rows[+tr.dataset.tbr];if(!r)return;
     if(r.devis){if(S.id!==r.devis.id){saveNow();S=migrate(clone(r.devis));renderAll()}showTab("devis")}else if(r.ev)openEvEditor(r.ev.id)}});
 if($("tbQ"))$("tbQ").oninput=e=>{TB.q=e.target.value;renderTableau()};
+["tbArt","tbCtr","tbEq"].forEach(id=>{if($(id))$(id).onchange=e=>{TB[{tbArt:"art",tbCtr:"ctr",tbEq:"eq"}[id]]=e.target.value;renderTableau()}});
+if($("tbReset"))$("tbReset").onclick=()=>{Object.assign(TB,{per:"avenir",st:"actifs",q:"",art:"",ctr:"tous",eq:"tous",sort:{k:"date",dir:1}});$("tbQ").value="";renderTableau()};
+document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#tbTable th[data-tbsort]");if(!h)return;const k=h.dataset.tbsort;
+  TB.sort=TB.sort.k===k?{k,dir:-TB.sort.dir}:{k,dir:1};renderTableau()});
 
 if($("tbXlsx"))$("tbXlsx").onclick=async()=>{if(!libsReady(["ExcelJS"]))return msg("tbMsg","La bibliothèque Excel n’est pas chargée. Actualisez la page.",1);
   const rows=filtreTableau(lignesTableau());const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet("Global LFC");
