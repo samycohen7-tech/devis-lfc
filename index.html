@@ -512,9 +512,9 @@ html.signer-mode main{padding-bottom:120px}
 .tb td{padding:5px 6px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:middle}
 .tb td:last-child{border-right:0}
 .tb td:first-child,.tb th:first-child{position:sticky;left:0;z-index:1;background:var(--surface);width:100px;min-width:100px;max-width:100px}.tb th:first-child{z-index:3;background:var(--navy)}
-.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2){position:sticky;left:100px;z-index:1;background:var(--surface);width:86px;min-width:86px;max-width:86px}
-.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:sticky;left:186px;z-index:1;background:var(--surface);width:160px;min-width:160px;max-width:160px}
-.tb tbody tr[data-tbr] td:nth-child(4),.tb thead th:nth-child(4){position:sticky;left:346px;z-index:1;background:var(--surface);width:140px;min-width:140px;max-width:140px;box-shadow:3px 0 0 var(--line)}
+.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2){position:sticky;left:var(--l2,100px);z-index:1;background:var(--surface);width:86px;min-width:86px;max-width:86px}
+.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3){position:sticky;left:var(--l3,186px);z-index:1;background:var(--surface);width:160px;min-width:160px;max-width:160px}
+.tb tbody tr[data-tbr] td:nth-child(4),.tb thead th:nth-child(4){position:sticky;left:var(--l4,346px);z-index:1;background:var(--surface);width:140px;min-width:140px;max-width:140px;box-shadow:3px 0 0 var(--line)}
 .tb thead tr:first-child th:nth-child(-n+4){z-index:3;background:var(--navy)}
 .tb tbody tr[data-tbr]:nth-child(even) td:nth-child(-n+4){background:var(--surface-2)}
 .tb tbody tr[data-tbr]:hover td:nth-child(-n+4){background:#FFF7DA}
@@ -522,22 +522,24 @@ html.signer-mode main{padding-bottom:120px}
 .tb tfoot td:first-child{max-width:none;width:auto;box-shadow:3px 0 0 var(--line)}
 body.tab-global main{max-width:none;padding-inline:8px}
 @media (min-width:1880px){
-  .tb-wrap{overflow:visible;max-height:none}
+  .tb-wrap:not(.deborde){overflow:visible;max-height:none}
   .tb{min-width:0}
-  body.tab-global .tb thead tr:first-child th{top:var(--tbtop,0px)}
-  body.tab-global .tb .tb-fil th{top:calc(var(--tbtop,0px) + 40px)}
-  .tb td:first-child,.tb th:first-child,.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3),.tb tbody tr[data-tbr] td:nth-child(4),.tb thead th:nth-child(4){left:auto}
+  body.tab-global .tb-wrap:not(.deborde) .tb thead tr:first-child th{top:var(--tbtop,0px)}
+  body.tab-global .tb-wrap:not(.deborde) .tb .tb-fil th{top:calc(var(--tbtop,0px) + 40px)}
+  .tb-wrap:not(.deborde) .tb td:first-child,.tb-wrap:not(.deborde) .tb th:first-child,.tb-wrap:not(.deborde) .tb tbody tr[data-tbr] td:nth-child(2),.tb-wrap:not(.deborde) .tb thead th:nth-child(2),.tb-wrap:not(.deborde) .tb tbody tr[data-tbr] td:nth-child(3),.tb-wrap:not(.deborde) .tb thead th:nth-child(3),.tb-wrap:not(.deborde) .tb tbody tr[data-tbr] td:nth-child(4),.tb-wrap:not(.deborde) .tb thead th:nth-child(4){left:auto}
 }
 @media (max-width:700px){.tb tbody tr[data-tbr] td:nth-child(2),.tb thead th:nth-child(2),.tb tbody tr[data-tbr] td:nth-child(3),.tb thead th:nth-child(3),.tb tbody tr[data-tbr] td:nth-child(4),.tb thead th:nth-child(4){position:static;box-shadow:none;max-width:none}.tb td:first-child,.tb th:first-child{width:96px;min-width:96px;max-width:96px;font-size:12px}}
 .tb thead tr:first-child th{height:40px}
 .tb .tb-fil th{top:40px;background:#E9EDF4;padding:4px;border-bottom:1px solid var(--line)}.tb .tb-fil th:nth-child(-n+4){background:#E9EDF4;z-index:3}
 .tb .tb-fil input{width:100%;min-width:60px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
 .tb .tb-fil input.on{border-color:var(--bordeaux);background:#FFF7DA;font-weight:700}
-.tb th.tri{cursor:pointer;user-select:none}.tb th.tri i{font-style:normal;opacity:.45;margin-left:5px;font-size:10px}.tb th.tri.actif i{opacity:1;color:#FFD86B}.tb th.tri:hover i{opacity:1}
+.tb th.tri{cursor:pointer;user-select:none}
+.tb th .rz{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;z-index:4;touch-action:none}
+.tb th .rz:hover,body.rz-drag .tb th .rz:hover{background:rgba(255,216,107,.8)}body.rz-drag,body.rz-drag *{cursor:col-resize!important;user-select:none}.tb th.tri i{font-style:normal;opacity:.45;margin-left:5px;font-size:10px}.tb th.tri.actif i{opacity:1;color:#FFD86B}.tb th.tri:hover i{opacity:1}
 .tb-filtres{font-size:13px;color:var(--muted)}.tb-filtres label{display:flex;align-items:center;gap:6px;font-weight:600}.tb-filtres select{padding:5px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font:inherit;color:var(--ink)}
 .tb th.art{text-align:center;font-size:11px}.tb th.g-tech{background:#24406E}.tb th.g-chant{background:#5A1828}.tb th.g-music{background:#2C5545}
 .tb td.art{text-align:center;white-space:nowrap;min-width:66px;padding:2px 2px}
-.tbcell{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:4px 2px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.tbcell{width:100%;border:1px solid transparent;background:transparent;border-radius:4px;padding:4px 2px;font:inherit;font-size:12px;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tbcell:hover{border-color:var(--line);background:#fff}.tb td.art.vide .tbcell{color:var(--line)}.tb td.art.vide:hover .tbcell{color:var(--muted)}
 .tb td.art.is-free .tbcell{color:var(--bordeaux);font-weight:700}.tb td.art.conflit .tbcell{color:#B3261E;font-weight:700}
 .tbpop{position:fixed;z-index:60;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(10,18,32,.25);display:flex;flex-direction:column;max-height:min(420px,70vh)}
@@ -662,6 +664,7 @@ body.tab-global main{max-width:none;padding-inline:8px}
     <label>Contrat <select id="tbCtr"><option value="tous">Tous</option><option value="signe">Signé</option><option value="attente">En attente de signature</option><option value="nonsigne">Non signé</option><option value="aucun">Sans contrat</option></select></label>
     <label>Équipe <select id="tbEq"><option value="tous">Toutes</option><option value="incomplete">À compléter</option><option value="complete">Complète</option></select></label>
     <button class="btn sm ghost" type="button" id="tbReset">Réinitialiser</button>
+    <button class="btn sm ghost" type="button" id="tbResetW" hidden>Largeurs par défaut</button>
     <span class="hint" id="tbTri"></span>
   </div>
   <div class="msg" id="tbMsg"></div>
@@ -2568,7 +2571,7 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;hauteurEntet
   $("tbSt").innerHTML=[["actifs","Toutes affaires"],["confirme","Confirmé"],["option","Option"],["en_cours","En cours"],["perdu","Perdu"]].map(([k,l])=>`<button type="button" data-tbs="${k}" aria-pressed="${TB.st===k}">${l}</button>`).join("");
   const tot=rows.reduce((a,r)=>(a.ht+=+r.ht||0,a.paye+=+r.paye||0,a.reste+=+r.reste||0,a),{ht:0,paye:0,reste:0});
   let mois="";const t0=todayIso();const LB=listesBooking(),conf=conflicts();
-  const th=(k,l,cls="")=>`<th class="tri ${cls} ${TB.sort.k===k?"actif":""}" data-tbsort="${k}" title="Trier par ${esc(l)}">${l}<i>${TB.sort.k===k?(TB.sort.dir>0?"▲":"▼"):"⇅"}</i></th>`;
+  const th=(k,l,cls="")=>`<th class="tri ${cls} ${TB.sort.k===k?"actif":""}" data-tbsort="${k}" title="Trier par ${esc(l)}">${l}<i>${TB.sort.k===k?(TB.sort.dir>0?"▲":"▼"):"⇅"}</i><span class="rz" data-rz="${k}" title="Glisser pour ajuster la largeur · double-clic : taille d’origine"></span></th>`;
   const parDate=TB.sort.k==="date";
   tb.innerHTML=`<thead><tr>${th("date","Date")}${th("st","Statuts")}${th("client","Client")}${th("lieu","Lieu")}${th("formule","Formule")}${th("ht","Montant HT","r")}${th("devis","Devis")}${th("contrat","Contrat")}${th("paye","Encaissé","r")}${th("reste","Reste","r")}${th("equipe","Équipe")}${TB_ART.map((a,i)=>th("art"+i,a,"art "+(i<5?"g-tech":i<8?"g-chant":"g-music"))).join("")}</tr>
     <tr class="tb-fil">${TB_COLS.map(k=>`<th><input type="search" data-tbf="${k}" value="${esc(TB.f[k]||"")}" placeholder="🔍" aria-label="Filtrer la colonne" autocomplete="off" class="${TB.f[k]&&TB.f[k].trim()?"on":""}"></th>`).join("")}</tr></thead><tbody>`+
@@ -2586,7 +2589,22 @@ window.renderTableau=function(){const tb=$("tbTable");if(!tb)return;hauteurEntet
         ${(r.ev||r.devis)?artistesTableau(r.ev).map((a,c)=>selectBooking(a,c,i,LB,r.ev&&conf.get(r.ev.id))).join(""):TB_ART.map(()=>"<td class=art></td>").join("")}</tr>`}).join("")
      :`<tr><td colspan="${11+TB_ART.length}" class="hint" style="padding:16px">Aucune date pour ce filtre.</td></tr>`)+
     `</tbody><tfoot><tr><td colspan="4">${rows.length} date${rows.length>1?"s":""}</td><td></td><td class="r num">${fmtE(tot.ht)}</td><td colspan="2"></td><td class="r num">${fmtE(tot.paye)}</td><td class="r num">${fmtE(tot.reste)}</td><td></td>${TB_ART.map(()=>"<td></td>").join("")}</tr></tfoot>`;
-  tb._rows=rows};
+  tb._rows=rows;appliquerLargeurs()};
+/* Largeurs de colonnes ajustables (mémorisées sur l’appareil) */
+let TB_W=(typeof lsGet==="function"&&lsGet("lfc_tb_w"))||{},rzFin=0;
+function appliquerLargeurs(){let st=$("tbWidths");if(!st){st=document.createElement("style");st.id="tbWidths";document.head.appendChild(st)}
+  st.textContent=TB_COLS.map((k,i)=>TB_W[k]?`#tbTable thead th:nth-child(${i+1}),#tbTable tbody tr[data-tbr] td:nth-child(${i+1}){width:${TB_W[k]}px;min-width:${TB_W[k]}px;max-width:${TB_W[k]}px}`:"").join("");
+  const tb=$("tbTable");if(!tb)return;const h=tb.querySelectorAll("thead tr:first-child th");
+  if(h.length>3){const w=[0,1,2].map(i=>h[i].getBoundingClientRect().width);tb.style.setProperty("--l2",w[0]+"px");tb.style.setProperty("--l3",(w[0]+w[1])+"px");tb.style.setProperty("--l4",(w[0]+w[1]+w[2])+"px")}
+  const wr=document.querySelector(".tb-wrap");if(wr)wr.classList.toggle("deborde",tb.scrollWidth>wr.clientWidth+2);
+  const rb=$("tbResetW");if(rb)rb.hidden=!Object.keys(TB_W).length}
+document.addEventListener("pointerdown",e=>{const rz=e.target.closest&&e.target.closest(".rz");if(!rz)return;e.preventDefault();e.stopPropagation();
+  const k=rz.dataset.rz,th=rz.parentElement,x0=e.clientX,w0=th.getBoundingClientRect().width;document.body.classList.add("rz-drag");
+  const mv=ev=>{TB_W[k]=Math.max(36,Math.round(w0+ev.clientX-x0));appliquerLargeurs()};
+  const up=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.body.classList.remove("rz-drag");rzFin=Date.now();try{lsSet("lfc_tb_w",TB_W)}catch(err){}};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up)},true);
+document.addEventListener("dblclick",e=>{const rz=e.target.closest&&e.target.closest(".rz");if(!rz)return;delete TB_W[rz.dataset.rz];try{lsSet("lfc_tb_w",TB_W)}catch(err){}appliquerLargeurs()});
+addEventListener("resize",()=>{if(!$("pTab").hidden)appliquerLargeurs()});
 document.addEventListener("click",e=>{const p=e.target.closest("[data-tbp]"),st=e.target.closest("[data-tbs]"),tr=e.target.closest("[data-tbr]");
   if(p){TB.per=p.dataset.tbp;renderTableau()}if(st){TB.st=st.dataset.tbs;renderTableau()}
   const pdfB=e.target.closest("[data-tbpdf]");if(pdfB){const r=$("tbTable")._rows[+pdfB.dataset.tbpdf];if(r&&r.devis)ouvrirPdfContrat(r.devis);return}
@@ -2597,8 +2615,9 @@ document.addEventListener("input",e=>{const x=e.target;if(!x.dataset||!x.dataset
   const wrap=document.querySelector(".tb-wrap"),sl=wrap?wrap.scrollLeft:0;renderTableau();
   const n=document.querySelector(`#tbTable [data-tbf="${k}"]`);if(wrap)wrap.scrollLeft=sl;if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(err){}}});
 ["tbArt","tbCtr","tbEq"].forEach(id=>{if($(id))$(id).onchange=e=>{TB[{tbArt:"art",tbCtr:"ctr",tbEq:"eq"}[id]]=e.target.value;renderTableau()}});
+if($("tbResetW"))$("tbResetW").onclick=()=>{TB_W={};try{lsSet("lfc_tb_w",TB_W)}catch(err){}renderTableau()};
 if($("tbReset"))$("tbReset").onclick=()=>{Object.assign(TB,{per:"avenir",st:"actifs",q:"",art:"",ctr:"tous",eq:"tous",sort:{k:"date",dir:1},f:{}});$("tbQ").value="";renderTableau()};
-document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#tbTable th[data-tbsort]");if(!h)return;const k=h.dataset.tbsort;
+document.addEventListener("click",e=>{const h=e.target.closest&&e.target.closest("#tbTable th[data-tbsort]");if(!h||e.target.closest(".rz")||Date.now()-rzFin<300)return;const k=h.dataset.tbsort;
   TB.sort=TB.sort.k===k?{k,dir:-TB.sort.dir}:{k,dir:1};renderTableau()});
 
 if($("tbXlsx"))$("tbXlsx").onclick=async()=>{if(!libsReady(["ExcelJS"]))return msg("tbMsg","La bibliothèque Excel n’est pas chargée. Actualisez la page.",1);
